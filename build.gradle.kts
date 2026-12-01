@@ -131,7 +131,7 @@ kotlin {
                     implementation("io.ktor:ktor-client-content-negotiation:3.6.2")
                     implementation("io.ktor:ktor-serialization-kotlinx-json:3.6.2")
                     implementation("io.ktor:ktor-client-logging:3.6.1")
-                    implementation("io.ktor:ktor-client-websockets:3.6.1")
+                    implementation("io.ktor:ktor-client-websockets:3.6.2")
                     implementation("org.jetbrains.kotlinx:kotlinx-io-core:0.9.3")
                 }
                 buildConfig {
