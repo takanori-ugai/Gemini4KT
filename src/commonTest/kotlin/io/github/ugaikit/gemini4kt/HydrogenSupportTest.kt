@@ -267,11 +267,12 @@ class HydrogenSupportTest {
             assertEquals(item.hashCode(), replay.hashCode())
         }
 
-        val candidate = candidate {
-            content { part { text { "" } } }
-            finishReason = "CONTINUATION"
-            continuationToken = "next"
-        }
+        val candidate =
+            candidate {
+                content { part { text { "" } } }
+                finishReason = "CONTINUATION"
+                continuationToken = "next"
+            }
         assertEquals("next", candidate.continuationToken)
     }
 

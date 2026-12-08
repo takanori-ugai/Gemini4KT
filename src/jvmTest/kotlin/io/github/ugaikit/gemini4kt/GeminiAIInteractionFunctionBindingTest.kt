@@ -2,9 +2,6 @@ package io.github.ugaikit.gemini4kt
 
 import io.github.ugaikit.gemini4kt.interaction.CreateInteractionRequest
 import io.github.ugaikit.gemini4kt.interaction.InteractionStatus
-import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.Json
-import org.junit.jupiter.api.Test
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -15,6 +12,9 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
@@ -31,23 +31,26 @@ class GeminiAIInteractionFunctionBindingTest {
     fun executesFunctionAndSubmitsResultBeforeReturningFinalInteraction() =
         runTest {
             val requestBodies = mutableListOf<String>()
-            val (ai, client) = createGeminiAI(
-                responses = listOf(
-                    """{"id":"initial","status":"completed","steps":[{"type":"function_call","id":"call-1","name":"addInteractionNumbers","arguments":{"a":2,"b":3}}]}""",
-                    """{"id":"final","status":"completed","steps":[{"type":"model_output","content":[{"type":"text","text":"5"}]}]}""",
-                ),
-                onRequest = { body -> requestBodies.add(body) },
-            )
-            try {
-                val interaction = ai.createInteraction(
-                    CreateInteractionRequest(
-                        model = "test-model",
-                        continuationToken = "old-token",
-                        previousInteractionId = "previous",
-                    ),
-                    ::addInteractionNumbers,
-                    maxIterations = 1,
+            val (ai, client) =
+                createGeminiAI(
+                    responses =
+                        listOf(
+                            """{"id":"initial","status":"completed","steps":[{"type":"function_call","id":"call-1","name":"addInteractionNumbers","arguments":{"a":2,"b":3}}]}""",
+                            """{"id":"final","status":"completed","steps":[{"type":"model_output","content":[{"type":"text","text":"5"}]}]}""",
+                        ),
+                    onRequest = { body -> requestBodies.add(body) },
                 )
+            try {
+                val interaction =
+                    ai.createInteraction(
+                        CreateInteractionRequest(
+                            model = "test-model",
+                            continuationToken = "old-token",
+                            previousInteractionId = "previous",
+                        ),
+                        ::addInteractionNumbers,
+                        maxIterations = 1,
+                    )
 
                 assertEquals("final", interaction.id)
                 assertEquals(2, requestBodies.size)
@@ -89,19 +92,22 @@ class GeminiAIInteractionFunctionBindingTest {
     fun usesCallIdWhenFunctionCallIdIsMissing() =
         runTest {
             val requestBodies = mutableListOf<String>()
-            val (ai, client) = createGeminiAI(
-                responses = listOf(
-                    """{"id":"initial","status":"completed","steps":[{"type":"function_call","call_id":"call-1","name":"addInteractionNumbers","arguments":{"a":2,"b":3}}]}""",
-                    """{"id":"final","status":"completed","steps":[{"type":"model_output","content":[{"type":"text","text":"5"}]}]}""",
-                ),
-                onRequest = { body -> requestBodies.add(body) },
-            )
-            try {
-                val interaction = ai.createInteraction(
-                    CreateInteractionRequest(model = "test-model", input = "Add 2 and 3"),
-                    ::addInteractionNumbers,
-                    maxIterations = 1,
+            val (ai, client) =
+                createGeminiAI(
+                    responses =
+                        listOf(
+                            """{"id":"initial","status":"completed","steps":[{"type":"function_call","call_id":"call-1","name":"addInteractionNumbers","arguments":{"a":2,"b":3}}]}""",
+                            """{"id":"final","status":"completed","steps":[{"type":"model_output","content":[{"type":"text","text":"5"}]}]}""",
+                        ),
+                    onRequest = { body -> requestBodies.add(body) },
                 )
+            try {
+                val interaction =
+                    ai.createInteraction(
+                        CreateInteractionRequest(model = "test-model", input = "Add 2 and 3"),
+                        ::addInteractionNumbers,
+                        maxIterations = 1,
+                    )
 
                 assertEquals("final", interaction.id)
                 assertTrue(requestBodies[1].contains("\"call_id\":\"call-1\""))
@@ -114,16 +120,19 @@ class GeminiAIInteractionFunctionBindingTest {
     @Test
     fun returnsWhenInitialInteractionHasNoFunctionCalls() =
         runTest {
-            val (ai, client) = createGeminiAI(
-                responses = listOf(
-                    """{"id":"final","status":"completed","output_text":"No tool needed.","steps":[{"type":"model_output","content":[{"type":"text","text":"No tool needed."}]}]}""",
-                ),
-            )
-            try {
-                val interaction = ai.createInteraction(
-                    CreateInteractionRequest(input = "Say hello"),
-                    ::addInteractionNumbers,
+            val (ai, client) =
+                createGeminiAI(
+                    responses =
+                        listOf(
+                            """{"id":"final","status":"completed","output_text":"No tool needed.","steps":[{"type":"model_output","content":[{"type":"text","text":"No tool needed."}]}]}""",
+                        ),
                 )
+            try {
+                val interaction =
+                    ai.createInteraction(
+                        CreateInteractionRequest(input = "Say hello"),
+                        ::addInteractionNumbers,
+                    )
                 assertEquals("final", interaction.id)
                 assertEquals("No tool needed.", interaction.outputText)
             } finally {
@@ -136,20 +145,22 @@ class GeminiAIInteractionFunctionBindingTest {
         runTest {
             val repeatingCall =
                 """{"id":"continued","status":"completed","steps":[{"type":"function_call","id":"call-2","name":"addInteractionNumbers","arguments":{"a":1,"b":1}}]}"""
-            val (ai, client) = createGeminiAI(
-                responses = listOf(repeatingCall, repeatingCall),
-            )
+            val (ai, client) =
+                createGeminiAI(
+                    responses = listOf(repeatingCall, repeatingCall),
+                )
             try {
-                val error = try {
-                    ai.createInteraction(
-                        CreateInteractionRequest(input = "Keep adding"),
-                        ::addInteractionNumbers,
-                        maxIterations = 1,
-                    )
-                    error("Expected the function-call limit to be exceeded.")
-                } catch (exception: IllegalStateException) {
-                    exception
-                }
+                val error =
+                    try {
+                        ai.createInteraction(
+                            CreateInteractionRequest(input = "Keep adding"),
+                            ::addInteractionNumbers,
+                            maxIterations = 1,
+                        )
+                        error("Expected the function-call limit to be exceeded.")
+                    } catch (exception: IllegalStateException) {
+                        exception
+                    }
                 assertTrue(error.message.orEmpty().contains("maxIterations=1"))
             } finally {
                 client.close()
@@ -159,26 +170,29 @@ class GeminiAIInteractionFunctionBindingTest {
     @Test
     fun rejectsFunctionCallsWithMissingOrUnregisteredData() =
         runTest {
-            val malformedCalls = listOf(
-                """{"type":"function_call","id":"call-1","arguments":{"a":1,"b":2}}""" to "did not include a name",
-                """{"type":"function_call","name":"addInteractionNumbers","arguments":{"a":1,"b":2}}""" to "did not include an id",
-                """{"type":"function_call","id":"call-1","name":"addInteractionNumbers"}""" to "did not include object arguments",
-                """{"type":"function_call","id":"call-1","name":"unknownFunction","arguments":{}}""" to "No function handler",
-            )
-            for ((call, expectedError) in malformedCalls) {
-                val (ai, client) = createGeminiAI(
-                    responses = listOf("""{"id":"initial","status":"completed","steps":[$call]}"""),
+            val malformedCalls =
+                listOf(
+                    """{"type":"function_call","id":"call-1","arguments":{"a":1,"b":2}}""" to "did not include a name",
+                    """{"type":"function_call","name":"addInteractionNumbers","arguments":{"a":1,"b":2}}""" to "did not include an id",
+                    """{"type":"function_call","id":"call-1","name":"addInteractionNumbers"}""" to "did not include object arguments",
+                    """{"type":"function_call","id":"call-1","name":"unknownFunction","arguments":{}}""" to "No function handler",
                 )
+            for ((call, expectedError) in malformedCalls) {
+                val (ai, client) =
+                    createGeminiAI(
+                        responses = listOf("""{"id":"initial","status":"completed","steps":[$call]}"""),
+                    )
                 try {
-                    val exception = try {
-                        ai.createInteraction(
-                            CreateInteractionRequest(input = "Call a function"),
-                            ::addInteractionNumbers,
-                        )
-                        error("Expected malformed function call to fail.")
-                    } catch (failure: IllegalStateException) {
-                        failure
-                    }
+                    val exception =
+                        try {
+                            ai.createInteraction(
+                                CreateInteractionRequest(input = "Call a function"),
+                                ::addInteractionNumbers,
+                            )
+                            error("Expected malformed function call to fail.")
+                        } catch (failure: IllegalStateException) {
+                            failure
+                        }
                     assertTrue(exception.message.orEmpty().contains(expectedError))
                 } finally {
                     client.close()
@@ -211,21 +225,22 @@ class GeminiAIInteractionFunctionBindingTest {
         onRequest: (String) -> Unit = {},
     ): Pair<GeminiAI, HttpClient> {
         var responseIndex = 0
-        val client = HttpClient(MockEngine) {
-            engine {
-                addHandler { request ->
-                    onRequest((request.body as TextContent).text)
-                    respond(
-                        content = responses[responseIndex++],
-                        status = HttpStatusCode.OK,
-                        headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
-                    )
+        val client =
+            HttpClient(MockEngine) {
+                engine {
+                    addHandler { request ->
+                        onRequest((request.body as TextContent).text)
+                        respond(
+                            content = responses[responseIndex++],
+                            status = HttpStatusCode.OK,
+                            headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+                        )
+                    }
+                }
+                install(ContentNegotiation) {
+                    json(Json { ignoreUnknownKeys = true })
                 }
             }
-            install(ContentNegotiation) {
-                json(Json { ignoreUnknownKeys = true })
-            }
-        }
         return GeminiAI(client = client, apiKey = "test-key") to client
     }
 }
