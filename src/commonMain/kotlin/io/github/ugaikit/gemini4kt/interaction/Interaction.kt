@@ -198,7 +198,9 @@ data class Interaction(
  * @property responseFormat Optional structured response format descriptor.
  * @property responseMimeType Optional MIME type for response payloads.
  * @property stream Optional streaming response flag.
- * @property store Optional persistence flag.
+ * @property store Optional server-side conversation persistence flag. Setting it to false
+ *   leaves implicit caching enabled. Approved zero data retention projects use RAM-only
+ *   implicit caching.
  * @property background Optional background execution flag.
  * @property generationConfig Optional generation configuration.
  * @property agentConfig Optional agent runtime configuration.
@@ -364,7 +366,7 @@ data class CreateInteractionRequest(
  *
  * @property totalInputTokens Total input tokens.
  * @property inputTokensByModality Input token totals grouped by modality.
- * @property totalCachedTokens Total cached tokens.
+ * @property totalCachedTokens Total cached input tokens, including hits from RAM and SSD.
  * @property cachedTokensByModality Cached token totals grouped by modality.
  * @property totalOutputTokens Total output tokens.
  * @property outputTokensByModality Output token totals grouped by modality.

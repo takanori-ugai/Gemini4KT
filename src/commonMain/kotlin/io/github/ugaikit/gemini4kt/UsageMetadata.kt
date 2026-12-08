@@ -6,7 +6,8 @@ import kotlinx.serialization.Serializable
  * Represents the usage metadata.
  *
  * @property promptTokenCount The prompt token count.
- * @property cachedContentTokenCount The cached content token count.
+ * @property cachedContentTokenCount The cached input token count, including implicit
+ *   cache hits from RAM and SSD.
  * @property candidatesTokenCount The candidates token count.
  * @property totalTokenCount The total token count.
  * @property promptTokensDetails The prompt tokens details.

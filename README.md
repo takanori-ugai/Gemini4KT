@@ -347,6 +347,89 @@ service-side; see the [Omni guide](https://aistudio.google.com/docs/omni),
 [pricing](https://aistudio.google.com/docs/pricing#gemini-omni-1.2-flash), and
 [rate limits](https://aistudio.google.com/docs/rate-limits).
 
+### Gemini 4 durable implicit caching
+
+Gemini 4 applies implicit caching automatically to eligible requests through
+`GeminiAI.createInteraction` and `generateContent`. The service can retain
+prefixes evicted from RAM on encrypted, project-scoped SSD storage for up to
+12 hours from cache entry creation, on a best-effort basis. SSD hits use the
+same cached input rate as RAM hits, with no additional storage fee. Projects
+with an approved zero data retention (ZDR) exception use RAM-only caching.
+[Implicit caching](https://aistudio.google.com/docs/caching#implicit-caching) ·
+[Zero data retention](https://aistudio.google.com/docs/zdr#customer-data-retention-and-achieving-zero-data-retention)
+
+For Interactions, `store = false` disables server-side conversation state
+storage. Implicit caching still applies, and the project's approved ZDR status
+determines whether SSD storage is eligible. [Implicit caching](https://aistudio.google.com/docs/caching#implicit-caching)
+
+To observe cache reuse, send consecutive requests with the same prefix and
+different questions. Use a shared reference text of at least 4,096 tokens for
+this example. [Prompt-prefix engineering](https://aistudio.google.com/docs/caching#prompt-prefix-engineering)
+
+```kotlin
+import io.github.ugaikit.gemini4kt.interaction.CreateInteractionRequest
+import io.github.ugaikit.gemini4kt.interaction.interactionInput
+
+val request = CreateInteractionRequest(
+    model = "gemini-4-neon",
+    systemInstruction = "Answer using the supplied reference.",
+    input = "$sharedReference\n\nWhat are the eligibility requirements?",
+    store = false,
+)
+geminiAI.createInteraction(request)
+
+val response = geminiAI.createInteraction(
+    request.copy(input = interactionInput("$sharedReference\n\nWhat is the application deadline?")),
+)
+println("Cached input tokens: ${response.usage?.totalCachedTokens ?: 0}")
+```
+
+For `generateContent`, read `response.usageMetadata?.cachedContentTokenCount`.
+Both counters report cached token totals across storage layers. Gemini 4
+handles cache creation and eviction on the server.
+[Interactions caching](https://aistudio.google.com/docs/caching#implicit-caching) ·
+[Generate Content caching](https://aistudio.google.com/docs/caching?generate-content=true#implicit-caching)
+
+### Mid-conversation system instructions
+
+Gemini 4 supports adding system instructions during a model conversation through
+the Interactions API (v1beta preview). Use `interactionSystemInput` for the
+text instruction and place it immediately before the next `user_input` step.
+
+```kotlin
+import io.github.ugaikit.gemini4kt.interaction.*
+
+val first = gemini.createInteraction(
+    CreateInteractionRequest(
+        model = "gemini-4-hydrogen",
+        systemInstruction = "Be concise.",
+        input = "My project is a community garden.",
+    ),
+)
+
+val next = gemini.createInteraction(
+    CreateInteractionRequest(
+        model = "gemini-4-hydrogen",
+        previousInteractionId = first.id,
+        input = interactionStepsInput(
+            arrayOf(
+                interactionSystemInput("Reply in Japanese."),
+                InteractionStep(
+                    type = "user_input",
+                    content = arrayOf(InteractionContent(type = "text", text = "Summarize my project.")),
+                ),
+            ),
+        ),
+    ),
+)
+```
+
+Earlier instructions stay in the conversation context. In stateless mode
+(`store = false`), keep the preceding `system_input` steps and model-generated
+steps in the history you submit. Finish any function-calling loop before sending
+the new instruction on the next user turn.
+[Google AI Studio guide](https://aistudio.google.com/docs/mid-conversation-instructions)
+
 ### Office files and multimodal function results
 
 Office and OpenDocument MIME types work with `InlineData`, `FileData`, and
