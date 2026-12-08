@@ -147,7 +147,7 @@ kotlin {
             create("jvmCommonMain") {
                 dependsOn(commonMain)
                 dependencies {
-                    implementation("org.jetbrains.kotlin:kotlin-reflect:2.4.21")
+                    implementation("org.jetbrains.kotlin:kotlin-reflect:2.5.0")
                 }
             }
         val commonTest =
