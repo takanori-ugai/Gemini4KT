@@ -1002,7 +1002,12 @@ class GeminiAITest {
             } catch (e: GeminiException) {
                 assertEquals("rate_limit_exceeded", e.error.apiCode)
                 assertEquals("RATE_LIMIT_EXCEEDED", e.error.status)
-                assertEquals("RATE_LIMIT", e.error.details?.single()?.reason)
+                assertEquals(
+                    "RATE_LIMIT",
+                    e.error.details
+                        ?.single()
+                        ?.reason,
+                )
             }
 
             try {

@@ -27,16 +27,17 @@ suspend fun GeminiAI.createInteraction(
     require(maxIterations > 0) { "maxIterations must be greater than 0." }
 
     val binding = buildAutomaticFunctionBinding(functions)
-    val functionTools = binding.tools
-        .flatMap { tool -> tool.functionDeclarations.orEmpty().toList() }
-        .map { declaration ->
-            InteractionTool(
-                type = "function",
-                name = declaration.name,
-                description = declaration.description,
-                parameters = Json.parseToJsonElement(Json.encodeToString(declaration.parameters)),
-            )
-        }
+    val functionTools =
+        binding.tools
+            .flatMap { tool -> tool.functionDeclarations.orEmpty().toList() }
+            .map { declaration ->
+                InteractionTool(
+                    type = "function",
+                    name = declaration.name,
+                    description = declaration.description,
+                    parameters = Json.parseToJsonElement(Json.encodeToString(declaration.parameters)),
+                )
+            }
     var nextRequest = request.copy(tools = (request.tools.orEmpty().toList() + functionTools).toTypedArray())
 
     repeat(maxIterations) {
@@ -45,27 +46,31 @@ suspend fun GeminiAI.createInteraction(
         val functionCalls = interaction.steps.orEmpty().filter { it.type == "function_call" }
         if (functionCalls.isEmpty()) return interaction
 
-        val results = functionCalls.map { call ->
-            val functionName = call.name ?: error("Function call did not include a name: $call")
-            val callId = call.id ?: call.callId ?: error("Function call did not include an id: $call")
-            val arguments = call.arguments?.jsonObject ?: error("Function call did not include object arguments: $call")
-            val response =
-                (binding.handlers[functionName]
-                    ?: error("No function handler registered for '$functionName'."))(
-                    FunctionCall(name = functionName, args = arguments),
+        val results =
+            functionCalls.map { call ->
+                val functionName = call.name ?: error("Function call did not include a name: $call")
+                val callId = call.id ?: call.callId ?: error("Function call did not include an id: $call")
+                val arguments = call.arguments?.jsonObject ?: error("Function call did not include object arguments: $call")
+                val response =
+                    (
+                        binding.handlers[functionName]
+                            ?: error("No function handler registered for '$functionName'.")
+                    )(
+                        FunctionCall(name = functionName, args = arguments),
+                    )
+                InteractionStep(
+                    type = "function_result",
+                    name = functionName,
+                    callId = callId,
+                    result = response.response,
                 )
-            InteractionStep(
-                type = "function_result",
-                name = functionName,
-                callId = callId,
-                result = response.response,
+            }
+        nextRequest =
+            nextRequest.copy(
+                input = InteractionInput.StepList(results.toTypedArray()),
+                previousInteractionId = interaction.id,
+                continuationToken = null,
             )
-        }
-        nextRequest = nextRequest.copy(
-            input = InteractionInput.StepList(results.toTypedArray()),
-            previousInteractionId = interaction.id,
-            continuationToken = null,
-        )
     }
 
     val finalInteraction = createInteraction(nextRequest)

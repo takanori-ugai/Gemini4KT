@@ -80,21 +80,23 @@ class GeminiLiveConfigTest {
         runBlocking {
             withTimeout(5_000) {
                 val socket = MockWebSocketSession()
-                val engine = MockEngine {
-                    HttpResponseData(
-                        HttpStatusCode.SwitchingProtocols,
-                        GMTDate(),
-                        Headers.Empty,
-                        HttpProtocolVersion.HTTP_1_1,
-                        socket,
-                        currentCoroutineContext(),
-                    )
-                }
+                val engine =
+                    MockEngine {
+                        HttpResponseData(
+                            HttpStatusCode.SwitchingProtocols,
+                            GMTDate(),
+                            Headers.Empty,
+                            HttpProtocolVersion.HTTP_1_1,
+                            socket,
+                            currentCoroutineContext(),
+                        )
+                    }
                 val client = HttpClient(engine)
                 val live = GeminiLive("key", "gemini-3.5-transcribe-live", config, client = client)
-                val handshake = launch {
-                    socket.incoming.send(Frame.Text("""{"setupComplete":{}}"""))
-                }
+                val handshake =
+                    launch {
+                        socket.incoming.send(Frame.Text("""{"setupComplete":{}}"""))
+                    }
                 try {
                     val session = live.connect()
                     try {

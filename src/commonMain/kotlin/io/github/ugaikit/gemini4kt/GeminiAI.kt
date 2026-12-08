@@ -726,19 +726,23 @@ class GeminiAI(
     ): GeminiError {
         val fallbackStatus = httpStatusErrorCode(statusCode)
         return try {
-            val errorObject = json.parseToJsonElement(body).jsonObject["error"]?.jsonObject
-                ?: return fallbackError(body, statusCode, fallbackStatus)
+            val errorObject =
+                json.parseToJsonElement(body).jsonObject["error"]?.jsonObject
+                    ?: return fallbackError(body, statusCode, fallbackStatus)
             val rawCode = errorObject["code"]?.jsonPrimitive
             val apiCode = rawCode?.takeIf { it.isString }?.contentOrNull
             val httpCode = rawCode?.intOrNull ?: statusCode
-            val message = errorObject["message"]?.jsonPrimitive?.contentOrNull
-                ?: "Unknown error: ${summarizeErrorBody(body, fallbackStatus)}"
-            val status = errorObject["status"]?.jsonPrimitive?.contentOrNull
-                ?: apiCode?.uppercase()
-                ?: fallbackStatus.uppercase()
-            val details = errorObject["details"]?.let { detailsElement ->
-                runCatching { json.decodeFromJsonElement<List<GeminiErrorDetail>>(detailsElement) }.getOrNull()
-            }
+            val message =
+                errorObject["message"]?.jsonPrimitive?.contentOrNull
+                    ?: "Unknown error: ${summarizeErrorBody(body, fallbackStatus)}"
+            val status =
+                errorObject["status"]?.jsonPrimitive?.contentOrNull
+                    ?: apiCode?.uppercase()
+                    ?: fallbackStatus.uppercase()
+            val details =
+                errorObject["details"]?.let { detailsElement ->
+                    runCatching { json.decodeFromJsonElement<List<GeminiErrorDetail>>(detailsElement) }.getOrNull()
+                }
             GeminiError(
                 code = httpCode,
                 message = message,
