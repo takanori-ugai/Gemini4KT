@@ -37,6 +37,55 @@ class InteractionInputSerializationTest {
     }
 
     @Test
+    fun midConversationSystemInstructionRoundTrips() {
+        val systemStep = interactionSystemInput("Reply in Japanese.")
+        val request =
+            CreateInteractionRequest(
+                model = "gemini-4-hydrogen",
+                previousInteractionId = "previous-id",
+                input =
+                    interactionStepsInput(
+                        arrayOf(
+                            systemStep,
+                            InteractionStep(
+                                type = "user_input",
+                                content =
+                                    arrayOf(InteractionContent(type = "text", text = "Summarize our conversation.")),
+                            ),
+                        ),
+                    ),
+            )
+        val encoded = json.encodeToString(request)
+
+        assertEquals(
+            json.parseToJsonElement(
+                """
+                {
+                  "model": "gemini-4-hydrogen",
+                  "previous_interaction_id": "previous-id",
+                  "input": [
+                    {"type": "system_input", "content": [{"type": "text", "text": "Reply in Japanese."}]},
+                    {"type": "user_input", "content": [{"type": "text", "text": "Summarize our conversation."}]}
+                  ]
+                }
+                """.trimIndent(),
+            ),
+            json.parseToJsonElement(encoded),
+        )
+        assertEquals(request, json.decodeFromString<CreateInteractionRequest>(encoded))
+        val retrieved =
+            json.decodeFromString<Interaction>(
+                """
+                {
+                  "id": "next-id", "status": "completed",
+                  "steps": [{"type": "system_input", "content": [{"type": "text", "text": "Reply in Japanese."}]}]
+                }
+                """.trimIndent(),
+            )
+        assertEquals(systemStep, retrieved.steps?.single())
+    }
+
+    @Test
     fun singleContentInputDecodesFromObjectShape() {
         val encoded =
             """

@@ -30,6 +30,7 @@ private val interactionStepTypes =
         "processing_result",
         "model_output",
         "user_input",
+        "system_input",
         "assistant_output",
         "tool_search_call",
         "tool_search_result",
@@ -310,6 +311,18 @@ fun interactionContentInput(value: Array<InteractionContent>): InteractionInput 
  * Creates a typed input from interaction steps.
  */
 fun interactionStepsInput(value: Array<InteractionStep>): InteractionInput = InteractionInput.StepList(value)
+
+/**
+ * Creates a text-only system instruction step for a Gemini 4 model interaction.
+ *
+ * Include one system instruction step immediately before the next user input step.
+ * Finish any pending function calls before sending the new instruction.
+ */
+fun interactionSystemInput(instruction: String): InteractionStep =
+    InteractionStep(
+        type = "system_input",
+        content = arrayOf(InteractionContent(type = "text", text = instruction)),
+    )
 
 /**
  * Creates a typed input from interaction turns.
