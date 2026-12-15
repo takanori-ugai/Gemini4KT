@@ -30,7 +30,13 @@ class LiveMusicUrlTest {
         assertEquals(
             "ws://localhost:8080/ws/google.ai.generativelanguage." +
                 "v1beta.GenerativeService.BidiGenerateMusic",
-            invoke(LiveMusicOptions(apiVersion = "v1beta", baseUrl = "http://localhost:8080", allowCustomEndpoint = true)),
+            invoke(
+                LiveMusicOptions(
+                    apiVersion = "v1beta",
+                    baseUrl = "http://localhost:8080",
+                    allowCustomEndpoint = true,
+                ),
+            ),
         )
         assertEquals(
             "wss://custom-host/ws/google.ai.generativelanguage." +

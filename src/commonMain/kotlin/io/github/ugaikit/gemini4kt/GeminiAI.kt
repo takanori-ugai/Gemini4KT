@@ -486,7 +486,9 @@ class GeminiAI(
     suspend fun getInteraction(id: String): Interaction {
         val apiKey = getApiKey()
         val response: HttpResponse =
-            httpClient.get(buildUrl(baseUrl, listOf("interactions") + normalizeResourcePathSegments(id, "interactions"))) {
+            httpClient.get(
+                buildUrl(baseUrl, listOf("interactions") + normalizeResourcePathSegments(id, "interactions")),
+            ) {
                 header("x-goog-api-key", apiKey)
                 header("Api-Revision", API_REVISION)
             }
@@ -502,7 +504,9 @@ class GeminiAI(
     suspend fun deleteInteraction(id: String) {
         val apiKey = getApiKey()
         val response: HttpResponse =
-            httpClient.delete(buildUrl(baseUrl, listOf("interactions") + normalizeResourcePathSegments(id, "interactions"))) {
+            httpClient.delete(
+                buildUrl(baseUrl, listOf("interactions") + normalizeResourcePathSegments(id, "interactions")),
+            ) {
                 header("x-goog-api-key", apiKey)
                 header("Api-Revision", API_REVISION)
             }

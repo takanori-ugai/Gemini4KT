@@ -64,7 +64,13 @@ class GeminiLiveConfigTest {
     fun connectSendsVoiceEditingConfigurationInSetup() {
         val transcription = AudioTranscriptionConfig(AudioTranscriptionMode.SMART, "Original")
         val realtime = RealtimeInputConfig(automaticActivityDetection = AutomaticActivityDetection(disabled = true))
-        val setup = sentSetup(LiveConnectConfig(inputAudioTranscription = transcription, realtimeInputConfig = realtime))
+        val setup =
+            sentSetup(
+                LiveConnectConfig(
+                    inputAudioTranscription = transcription,
+                    realtimeInputConfig = realtime,
+                ),
+            )
         assertEquals(transcription, setup.inputAudioTranscription)
         assertEquals(realtime, setup.realtimeInputConfig)
     }

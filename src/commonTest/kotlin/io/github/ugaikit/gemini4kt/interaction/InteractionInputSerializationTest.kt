@@ -132,7 +132,12 @@ class InteractionInputSerializationTest {
         val input =
             interactionContentInput(
                 arrayOf(
-                    InteractionContent(type = "video", uri = "files/video", mimeType = "video/mp4", processing = InteractionVideoProcessing.AGENTIC),
+                    InteractionContent(
+                        type = "video",
+                        uri = "files/video",
+                        mimeType = "video/mp4",
+                        processing = InteractionVideoProcessing.AGENTIC,
+                    ),
                     InteractionContent(type = "text", text = "What are the three main arguments?"),
                 ),
             )

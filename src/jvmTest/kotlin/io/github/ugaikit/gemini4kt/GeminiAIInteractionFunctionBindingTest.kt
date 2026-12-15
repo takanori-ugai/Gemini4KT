@@ -35,8 +35,10 @@ class GeminiAIInteractionFunctionBindingTest {
                 createGeminiAI(
                     responses =
                         listOf(
-                            """{"id":"initial","status":"completed","steps":[{"type":"function_call","id":"call-1","name":"addInteractionNumbers","arguments":{"a":2,"b":3}}]}""",
-                            """{"id":"final","status":"completed","steps":[{"type":"model_output","content":[{"type":"text","text":"5"}]}]}""",
+                            """{"id":"initial","status":"completed","steps":[{"type":"function_call",""" +
+                                """"id":"call-1","name":"addInteractionNumbers","arguments":{"a":2,"b":3}}]}""",
+                            """{"id":"final","status":"completed","steps":[{"type":"model_output",""" +
+                                """"content":[{"type":"text","text":"5"}]}]}""",
                         ),
                     onRequest = { body -> requestBodies.add(body) },
                 )
@@ -96,8 +98,10 @@ class GeminiAIInteractionFunctionBindingTest {
                 createGeminiAI(
                     responses =
                         listOf(
-                            """{"id":"initial","status":"completed","steps":[{"type":"function_call","call_id":"call-1","name":"addInteractionNumbers","arguments":{"a":2,"b":3}}]}""",
-                            """{"id":"final","status":"completed","steps":[{"type":"model_output","content":[{"type":"text","text":"5"}]}]}""",
+                            """{"id":"initial","status":"completed","steps":[{"type":"function_call",""" +
+                                """"call_id":"call-1","name":"addInteractionNumbers","arguments":{"a":2,"b":3}}]}""",
+                            """{"id":"final","status":"completed","steps":[{"type":"model_output",""" +
+                                """"content":[{"type":"text","text":"5"}]}]}""",
                         ),
                     onRequest = { body -> requestBodies.add(body) },
                 )
@@ -124,7 +128,9 @@ class GeminiAIInteractionFunctionBindingTest {
                 createGeminiAI(
                     responses =
                         listOf(
-                            """{"id":"final","status":"completed","output_text":"No tool needed.","steps":[{"type":"model_output","content":[{"type":"text","text":"No tool needed."}]}]}""",
+                            """{"id":"final","status":"completed","output_text":"No tool needed.",""" +
+                                """"steps":[{"type":"model_output","content":[{"type":"text",""" +
+                                """"text":"No tool needed."}]}]}""",
                         ),
                 )
             try {
@@ -144,7 +150,8 @@ class GeminiAIInteractionFunctionBindingTest {
     fun reportsWhenModelKeepsRequestingFunctionsAfterIterationLimit() =
         runTest {
             val repeatingCall =
-                """{"id":"continued","status":"completed","steps":[{"type":"function_call","id":"call-2","name":"addInteractionNumbers","arguments":{"a":1,"b":1}}]}"""
+                """{"id":"continued","status":"completed","steps":[{"type":"function_call","id":"call-2",""" +
+                    """"name":"addInteractionNumbers","arguments":{"a":1,"b":1}}]}"""
             val (ai, client) =
                 createGeminiAI(
                     responses = listOf(repeatingCall, repeatingCall),
@@ -173,9 +180,18 @@ class GeminiAIInteractionFunctionBindingTest {
             val malformedCalls =
                 listOf(
                     """{"type":"function_call","id":"call-1","arguments":{"a":1,"b":2}}""" to "did not include a name",
-                    """{"type":"function_call","name":"addInteractionNumbers","arguments":{"a":1,"b":2}}""" to "did not include an id",
-                    """{"type":"function_call","id":"call-1","name":"addInteractionNumbers"}""" to "did not include object arguments",
-                    """{"type":"function_call","id":"call-1","name":"unknownFunction","arguments":{}}""" to "No function handler",
+                    (
+                        """{"type":"function_call","name":"addInteractionNumbers","arguments":{"a":1,""" +
+                            """"b":2}}"""
+                    ) to "did not include an id",
+                    (
+                        """{"type":"function_call","id":"call-1",""" +
+                            """"name":"addInteractionNumbers"}"""
+                    ) to "did not include object arguments",
+                    (
+                        """{"type":"function_call","id":"call-1","name":"unknownFunction",""" +
+                            """"arguments":{}}"""
+                    ) to "No function handler",
                 )
             for ((call, expectedError) in malformedCalls) {
                 val (ai, client) =

@@ -50,7 +50,9 @@ suspend fun GeminiAI.createInteraction(
             functionCalls.map { call ->
                 val functionName = call.name ?: error("Function call did not include a name: $call")
                 val callId = call.id ?: call.callId ?: error("Function call did not include an id: $call")
-                val arguments = call.arguments?.jsonObject ?: error("Function call did not include object arguments: $call")
+                val arguments =
+                    call.arguments?.jsonObject
+                        ?: error("Function call did not include object arguments: $call")
                 val response =
                     (
                         binding.handlers[functionName]

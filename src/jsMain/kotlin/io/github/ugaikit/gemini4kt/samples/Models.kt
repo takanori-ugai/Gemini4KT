@@ -48,7 +48,9 @@ private val sampleActions: Map<String, suspend () -> Unit> =
 
 private fun readCliArgs(): Array<String> {
     val envValue =
-        js("(typeof process !== 'undefined' && process.env && process.env.CLI_ARGS) ? process.env.CLI_ARGS : null") as String?
+        js(
+            "(typeof process !== 'undefined' && process.env && process.env.CLI_ARGS) ? process.env.CLI_ARGS : null",
+        ) as String?
     return envValue?.let(::parseCliArgs) ?: emptyArray()
 }
 

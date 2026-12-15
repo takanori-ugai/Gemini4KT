@@ -96,8 +96,13 @@ object AdditionalPropertiesSerializer : KSerializer<AdditionalProperties> {
                 ?: throw SerializationException("AdditionalProperties can only be serialized as JSON.")
 
         when (value) {
-            is AdditionalProperties.BooleanValue -> jsonEncoder.encodeJsonElement(JsonPrimitive(value.value))
-            is AdditionalProperties.SchemaValue -> jsonEncoder.encodeSerializableValue(Schema.serializer(), value.schema)
+            is AdditionalProperties.BooleanValue -> {
+                jsonEncoder.encodeJsonElement(JsonPrimitive(value.value))
+            }
+
+            is AdditionalProperties.SchemaValue -> {
+                jsonEncoder.encodeSerializableValue(Schema.serializer(), value.schema)
+            }
         }
     }
 

@@ -41,4 +41,7 @@ internal actual fun getApiKey(): String =
 /**
  * Retrieves an image as a base64 encoded string for the native platform.
  */
-internal actual fun getImage(): String = throw UnsupportedOperationException("getImage() is not supported on native targets. Provide image data explicitly.")
+internal actual fun getImage(): String =
+    throw UnsupportedOperationException(
+        "getImage() is not supported on native targets. Provide image data explicitly.",
+    )
