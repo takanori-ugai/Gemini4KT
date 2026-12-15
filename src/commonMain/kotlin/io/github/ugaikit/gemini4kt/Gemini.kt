@@ -249,7 +249,11 @@ class Gemini(
         deleteContent(urlString)
     }
 
-    private fun cachedContentUrl(name: String): String = buildUrl(bUrl, listOf("cachedContents") + normalizeResourcePathSegments(name, "cachedContents"))
+    private fun cachedContentUrl(name: String): String =
+        buildUrl(
+            bUrl,
+            listOf("cachedContents") + normalizeResourcePathSegments(name, "cachedContents"),
+        )
 
     /**
      * Counts the number of tokens in the provided text using a specified model.

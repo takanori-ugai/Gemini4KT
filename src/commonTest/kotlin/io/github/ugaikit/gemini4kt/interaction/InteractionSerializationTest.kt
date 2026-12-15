@@ -780,7 +780,10 @@ class InteractionSerializationTest {
             InteractionTranscriptionMode(InteractionTranscriptionModeType.VERBATIM, sourceText = "Original")
         }
         assertFailsWith<IllegalArgumentException> {
-            InteractionTranscriptionMode(InteractionTranscriptionModeType.SMART, timestampGranularities = listOf("word"))
+            InteractionTranscriptionMode(
+                InteractionTranscriptionModeType.SMART,
+                timestampGranularities = listOf("word"),
+            )
         }
         assertFailsWith<IllegalArgumentException> {
             InteractionTranscriptionMode(InteractionTranscriptionModeType.SMART, diarizationMode = "speaker")

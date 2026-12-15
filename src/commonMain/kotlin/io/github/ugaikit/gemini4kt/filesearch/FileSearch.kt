@@ -80,7 +80,11 @@ class FileSearch(
      * @return The [FileSearchStore] object.
      */
     suspend fun getFileSearchStore(name: String): FileSearchStore {
-        val urlString = buildUrl(bUrl, listOf("fileSearchStores") + normalizeResourcePathSegments(name, "fileSearchStores"))
+        val urlString =
+            buildUrl(
+                bUrl,
+                listOf("fileSearchStores") + normalizeResourcePathSegments(name, "fileSearchStores"),
+            )
         return json.decodeFromString<FileSearchStore>(
             getContent(urlString),
         )
@@ -141,7 +145,11 @@ class FileSearch(
         fileSearchStoreName: String,
         inputJson: ImportFileRequest,
     ): Operation {
-        val urlString = buildUrl(bUrl, listOf("fileSearchStores") + normalizeResourcePathSegments(fileSearchStoreName, "fileSearchStores")) + ":importFile"
+        val urlString =
+            buildUrl(
+                bUrl,
+                listOf("fileSearchStores") + normalizeResourcePathSegments(fileSearchStoreName, "fileSearchStores"),
+            ) + ":importFile"
         return json.decodeFromString<Operation>(
             getContent(urlString, json.encodeToString(inputJson)),
         )

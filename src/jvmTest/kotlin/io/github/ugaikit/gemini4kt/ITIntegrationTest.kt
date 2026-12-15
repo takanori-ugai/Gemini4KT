@@ -143,12 +143,20 @@ class ITIntegrationTest {
                     CreateDecisionRequest(
                         input = "My package has shipped. When will it arrive?",
                         questions =
-                            mapOf(questionId to DecisionQuestion.Noul("Is the customer asking when a package will arrive?")),
+                            mapOf(
+                                questionId to
+                                    DecisionQuestion.Noul(
+                                        "Is the customer asking when a package will arrive?",
+                                    ),
+                            ),
                     )
                 val response = gemini.createDecision(request)
                 val answer = assertIs<DecisionAnswer.Noul>(response.answers[questionId])
                 assertTrue(answer.noul > 0.5 && answer.noul <= 1.0, "Expected a yes decision, got ${answer.noul}")
-                assertTrue(answer.confidence in 0.0..1.0, "Confidence was outside the expected range: ${answer.confidence}")
+                assertTrue(
+                    answer.confidence in 0.0..1.0,
+                    "Confidence was outside the expected range: ${answer.confidence}",
+                )
             } catch (error: GeminiException) {
                 handleQuotaError(error)
             } catch (error: HttpRequestTimeoutException) {
@@ -172,7 +180,10 @@ class ITIntegrationTest {
                             arrayOf(
                                 Content(
                                     role = "user",
-                                    parts = arrayOf(Part(text = "Say clearly: The quick brown fox jumps over the lazy dog.")),
+                                    parts =
+                                        arrayOf(
+                                            Part(text = "Say clearly: The quick brown fox jumps over the lazy dog."),
+                                        ),
                                 ),
                             ),
                         generationConfig =
@@ -431,7 +442,10 @@ class ITIntegrationTest {
                                 error.error.message.contains("model", ignoreCase = true)
                         )
                 if (isUnsupportedToolOrModel) {
-                    Assumptions.assumeTrue(false, "Skipping integration test due to unsupported model/tool combination.")
+                    Assumptions.assumeTrue(
+                        false,
+                        "Skipping integration test due to unsupported model/tool combination.",
+                    )
                 }
                 handleQuotaError(error)
             } catch (error: HttpRequestTimeoutException) {
@@ -481,7 +495,10 @@ class ITIntegrationTest {
                                 error.error.message.contains("model", ignoreCase = true)
                         )
                 if (isUnsupportedToolOrModel) {
-                    Assumptions.assumeTrue(false, "Skipping integration test due to unsupported model/tool combination.")
+                    Assumptions.assumeTrue(
+                        false,
+                        "Skipping integration test due to unsupported model/tool combination.",
+                    )
                 }
                 handleQuotaError(error)
             } catch (error: HttpRequestTimeoutException) {

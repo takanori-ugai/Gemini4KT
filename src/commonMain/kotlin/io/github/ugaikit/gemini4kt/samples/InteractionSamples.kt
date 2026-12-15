@@ -56,7 +56,10 @@ object InteractionSamples {
                     ),
                 )
             var pollAttempts = 0
-            while (interaction.status == InteractionStatus.IN_PROGRESS || interaction.status == InteractionStatus.QUEUED) {
+            while (
+                interaction.status == InteractionStatus.IN_PROGRESS ||
+                interaction.status == InteractionStatus.QUEUED
+            ) {
                 check(pollAttempts < MAX_VIDEO_POLL_ATTEMPTS) {
                     "Interaction ${interaction.id} did not complete after $MAX_VIDEO_POLL_ATTEMPTS polls."
                 }
@@ -106,7 +109,10 @@ object InteractionSamples {
                                     type = "user_input",
                                     content =
                                         arrayOf(
-                                            InteractionContent(type = "text", text = "Hello! Reply with a very short friendly greeting."),
+                                            InteractionContent(
+                                                type = "text",
+                                                text = "Hello! Reply with a very short friendly greeting.",
+                                            ),
                                         ),
                                 ),
                                 io.github.ugaikit.gemini4kt.interaction.InteractionStep(
@@ -120,7 +126,10 @@ object InteractionSamples {
                                     type = "user_input",
                                     content =
                                         arrayOf(
-                                            InteractionContent(type = "text", text = "What is the capital of France? Answer in one short sentence."),
+                                            InteractionContent(
+                                                type = "text",
+                                                text = "What is the capital of France? Answer in one short sentence.",
+                                            ),
                                         ),
                                 ),
                             ),

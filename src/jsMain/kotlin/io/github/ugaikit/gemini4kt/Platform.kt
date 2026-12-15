@@ -13,7 +13,10 @@ package io.github.ugaikit.gemini4kt
  */
 internal actual fun getApiKey(): String {
     val nodeApiKey =
-        js("(typeof process !== 'undefined' && process.env && process.env['GEMINI_API_KEY']) ? process.env['GEMINI_API_KEY'] : null") as String?
+        js(
+            "(typeof process !== 'undefined' && process.env && process.env['GEMINI_API_KEY']) ? " +
+                "process.env['GEMINI_API_KEY'] : null",
+        ) as String?
     return requireNonBlankCredential(
         nodeApiKey,
         "GEMINI_API_KEY environment variable on JS",
@@ -23,4 +26,7 @@ internal actual fun getApiKey(): String {
 /**
  * Retrieves an image as a base64 encoded string for the JS platform.
  */
-internal actual fun getImage(): String = throw UnsupportedOperationException("getImage() is not supported on JS. Provide image data explicitly.")
+internal actual fun getImage(): String =
+    throw UnsupportedOperationException(
+        "getImage() is not supported on JS. Provide image data explicitly.",
+    )

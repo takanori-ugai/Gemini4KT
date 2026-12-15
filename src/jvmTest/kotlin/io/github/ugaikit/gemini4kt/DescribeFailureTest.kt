@@ -46,6 +46,9 @@ class DescribeFailureTest {
             "Gemini API error (HTTP 429, RESOURCE_EXHAUSTED): quota exceeded",
             describeFailure(apiError),
         )
-        assertEquals("IllegalArgumentException: invalid request", describeFailure(IllegalArgumentException("invalid request")))
+        assertEquals(
+            "IllegalArgumentException: invalid request",
+            describeFailure(IllegalArgumentException("invalid request")),
+        )
     }
 }

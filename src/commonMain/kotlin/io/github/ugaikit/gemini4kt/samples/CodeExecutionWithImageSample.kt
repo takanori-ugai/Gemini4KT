@@ -37,7 +37,9 @@ object CodeExecutionWithImageSample {
                                                 data = base64Image,
                                             ),
                                     ),
-                                    Part(text = "Zoom into the expression pedals and tell me how many pedals are there?"),
+                                    Part(
+                                        text = "Zoom into the expression pedals and tell me how many pedals are there?",
+                                    ),
                                 ),
                             ),
                         ),

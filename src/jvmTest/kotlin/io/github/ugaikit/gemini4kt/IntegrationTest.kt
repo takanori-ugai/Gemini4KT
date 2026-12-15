@@ -158,7 +158,10 @@ class IntegrationTest {
     fun testAntigravityAgentFunctionCall() =
         runTest {
             val apiKey = getApiKey()
-            Assumptions.assumeTrue(!apiKey.isNullOrEmpty(), "API key not found. Skipping Agent function call integration test.")
+            Assumptions.assumeTrue(
+                !apiKey.isNullOrEmpty(),
+                "API key not found. Skipping Agent function call integration test.",
+            )
 
             val geminiAI = GeminiAI(apiKey = apiKey!!)
             val agentId = "function-caller-jvm-${System.currentTimeMillis()}"
@@ -187,7 +190,9 @@ class IntegrationTest {
                     CreateAgentRequest(
                         id = agentId,
                         baseAgent = "antigravity-preview-09-2026",
-                        systemInstruction = "Use get_weather whenever the user asks about weather. Do not answer from your own knowledge.",
+                        systemInstruction =
+                            "Use get_weather whenever the user asks about weather. " +
+                                "Do not answer from your own knowledge.",
                         tools = tools,
                     ),
                 )

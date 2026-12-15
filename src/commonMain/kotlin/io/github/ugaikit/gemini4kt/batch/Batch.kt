@@ -102,7 +102,11 @@ class Batch(
         deleteContent(urlString)
     }
 
-    private fun batchResourceUrl(name: String): String = buildUrl(bUrl, listOf("batches") + normalizeResourcePathSegments(name, "batches"))
+    private fun batchResourceUrl(name: String): String =
+        buildUrl(
+            bUrl,
+            listOf("batches") + normalizeResourcePathSegments(name, "batches"),
+        )
 
     /**
      * Creates a batch job for creating embeddings.

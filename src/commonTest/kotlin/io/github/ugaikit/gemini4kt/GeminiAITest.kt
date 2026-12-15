@@ -185,7 +185,9 @@ class GeminiAITest {
                     assertEquals(listOf("prompted"), request.url.parameters.getAll("type"))
                     assertEquals("warm", request.url.parameters["search"])
                     respond(
-                        content = """{"voices":[{"id":"voice_1","display_name":"Warm voice","type":"prompted"}],"next_page_token":"next"}""",
+                        content =
+                            """{"voices":[{"id":"voice_1","display_name":"Warm voice","type":"prompted"}],""" +
+                                """"next_page_token":"next"}""",
                         status = HttpStatusCode.OK,
                         headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
                     )
@@ -220,7 +222,9 @@ class GeminiAITest {
                         voice["prompted"]!!.jsonObject["input"]?.jsonPrimitive?.content,
                     )
                     respond(
-                        content = """{"id":"voice_designed","type":"prompted","sample_audio":{"data":"AQID","mime_type":"audio/wav"}}""",
+                        content =
+                            """{"id":"voice_designed","type":"prompted","sample_audio":{"data":"AQID",""" +
+                                """"mime_type":"audio/wav"}}""",
                         status = HttpStatusCode.OK,
                         headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
                     )
@@ -982,7 +986,8 @@ class GeminiAITest {
         runTest {
             val responses =
                 listOf(
-                    """{"error":{"code":"rate_limit_exceeded","message":"Slow down","details":[{"reason":"RATE_LIMIT"}]}}""",
+                    """{"error":{"code":"rate_limit_exceeded","message":"Slow down",""" +
+                        """"details":[{"reason":"RATE_LIMIT"}]}}""",
                     """{"error":{"details":"not-an-array"}}""",
                     "{}",
                 )

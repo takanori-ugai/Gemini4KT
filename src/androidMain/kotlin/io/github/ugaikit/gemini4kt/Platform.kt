@@ -17,4 +17,7 @@ internal actual fun getApiKey(): String =
 /**
  * Retrieves an image as a base64 encoded string for the Android platform.
  */
-internal actual fun getImage(): String = throw UnsupportedOperationException("getImage() is not supported on Android. Provide image data explicitly.")
+internal actual fun getImage(): String =
+    throw UnsupportedOperationException(
+        "getImage() is not supported on Android. Provide image data explicitly.",
+    )

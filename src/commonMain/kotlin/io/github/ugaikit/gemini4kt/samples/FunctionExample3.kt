@@ -79,7 +79,8 @@ object FunctionExample3 {
                             ),
                     )
 
-                // Add the history (user prompt, model's function call) and the new function response to the next request.
+                // Add the history (user prompt, model's function call)
+                // and the new function response to the next request.
                 val conversationHistory =
                     arrayOf(
                         initialContent,

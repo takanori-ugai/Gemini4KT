@@ -102,7 +102,8 @@ class AgentSampleTest {
                                 val body = (request.body as TextContent).text
                                 val agentId = createdAgentId ?: error("Agent id was not captured before interaction")
                                 assertTrue(body.contains("\"agent\":\"$agentId\""))
-                                """{"id":"interaction-1","status":"completed","output_text":"It is a short demo agent."}"""
+                                """{"id":"interaction-1","status":"completed",""" +
+                                    """"output_text":"It is a short demo agent."}"""
                             }
 
                             else -> {
