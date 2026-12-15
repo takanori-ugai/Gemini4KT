@@ -194,13 +194,66 @@ class InteractionSerializationTest {
                 mimeType = "image/png",
                 delivery = "inline",
                 aspectRatio = "16:9",
-                imageSize = "1024x1024",
+                imageSize = "8K",
+                background = "transparent",
             )
 
         val encoded = json.encodeToString(ResponseFormatSerializer, responseFormat)
         val decoded = json.decodeFromString(ResponseFormatSerializer, encoded)
 
+        assertEquals(
+            json.parseToJsonElement(
+                """
+                {"type":"image","mime_type":"image/png","delivery":"inline",
+                  "aspect_ratio":"16:9","image_size":"8K","background":"transparent"}
+                """.trimIndent(),
+            ),
+            json.parseToJsonElement(encoded),
+        )
         assertEquals(responseFormat, decoded)
+    }
+
+    @Test
+    fun maskAnnotationsUseRestFieldNames() {
+        val request =
+            CreateInteractionRequest(
+                model = "gemini-nano-banana-3",
+                input =
+                    interactionContentInput(
+                        arrayOf(
+                            InteractionContent(
+                                type = "image",
+                                mimeType = "image/png",
+                                data = "AQID",
+                                annotations =
+                                    arrayOf(InteractionAnnotation(type = "image_metadata", referenceType = "mask")),
+                            ),
+                        ),
+                    ),
+            )
+        val encoded = json.encodeToString(request)
+        assertEquals(
+            json.parseToJsonElement(
+                """
+                {
+                  "model":"gemini-nano-banana-3",
+                  "input":[{"type":"image","mime_type":"image/png","data":"AQID",
+                    "annotations":[{"type":"image_metadata","reference_type":"mask"}]}]
+                }
+                """.trimIndent(),
+            ),
+            json.parseToJsonElement(encoded),
+        )
+        assertEquals(request, json.decodeFromString<CreateInteractionRequest>(encoded))
+    }
+
+    @Test
+    fun imageTaskUsesRestFieldNames() {
+        val config = InteractionGenerationConfig(imageConfig = InteractionImageConfig(task = "svg_layering"))
+        val encoded = json.encodeToString(config)
+
+        assertEquals("""{"image_config":{"task":"svg_layering"}}""", encoded)
+        assertEquals(config, json.decodeFromString<InteractionGenerationConfig>(encoded))
     }
 
     @Test

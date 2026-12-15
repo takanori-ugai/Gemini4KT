@@ -30,6 +30,7 @@ import kotlin.js.JsExport
  * @property documentMetadata Document page and layer selection.
  * @property spreadsheetMetadata Worksheet, cell range, and layer selection.
  * @property audioMetadata Audio clipping options.
+ * @property imageMetadata Image role for mask-based editing.
  * @property mediaProcessing Optional video understanding strategy, including in function responses.
  */
 @OptIn(ExperimentalJsExport::class, kotlinx.serialization.ExperimentalSerializationApi::class)
@@ -55,6 +56,7 @@ data class Part(
     val documentMetadata: DocumentMetadata? = null,
     val spreadsheetMetadata: SpreadsheetMetadata? = null,
     val audioMetadata: AudioMetadata? = null,
+    val imageMetadata: ImageMetadata? = null,
 )
 
 /**
@@ -151,6 +153,8 @@ class PartBuilder {
     private var documentMetadata: DocumentMetadata? = null
     private var spreadsheetMetadata: SpreadsheetMetadata? = null
     private var audioMetadata: AudioMetadata? = null
+
+    private var imageMetadata: ImageMetadata? = null
 
     /**
      * Handles text.
@@ -271,6 +275,9 @@ class PartBuilder {
     /** Clips the attached audio. */
     fun audioMetadata(init: () -> AudioMetadata?) = apply { audioMetadata = init() }
 
+    /** Sets the image role for mask-based editing. */
+    fun imageMetadata(init: () -> ImageMetadata?) = apply { imageMetadata = init() }
+
     /** Sets the video understanding strategy. */
     fun mediaProcessing(init: () -> MediaProcessing?) = apply { mediaProcessing = init() }
 
@@ -297,6 +304,7 @@ class PartBuilder {
             documentMetadata = documentMetadata,
             spreadsheetMetadata = spreadsheetMetadata,
             audioMetadata = audioMetadata,
+            imageMetadata = imageMetadata,
         ).also {
             val activePayloadCount =
                 listOfNotNull(
