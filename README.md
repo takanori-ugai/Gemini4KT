@@ -13,17 +13,15 @@ See [RestAPI specifications](https://ai.google.dev/gemini-api/docs/quickstart?hl
 Set your Gemini API key as an environment variable before running the sample:
 
 ```bash
-cp .env.example .env
-# Edit .env and set GEMINI_API_KEY=your-real-key
-source .env
+export GEMINI_API_KEY='your-real-key'
 ./gradlew jvmRun
 ```
 
-`.env` is ignored by git so your key stays local. Look at `src/commonTest/kotlin/io/github/ugaikit/gemini4kt/samples` for sample usage.
+Look at `src/commonTest/kotlin/io/github/ugaikit/gemini4kt/samples` for sample usage.
 
 ### Gemini Nano Banana 3 image generation
 
-Run the JVM text-to-image sample with a paid-tier Gemini API key. The sample
+Export a paid-tier Gemini API key as shown above, then run the JVM text-to-image sample in the same shell. The sample
 saves the generated PNG to `gemini-native-image.png`.
 
 ```bash
