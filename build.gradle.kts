@@ -282,6 +282,7 @@ dokka.dokkaSourceSets {
 }
 
 ktlint {
+    version.set("2.0.0")
     verbose.set(true)
     outputToConsole.set(true)
     coloredOutput.set(true)
