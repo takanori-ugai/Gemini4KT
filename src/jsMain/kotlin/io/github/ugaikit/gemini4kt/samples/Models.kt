@@ -67,13 +67,21 @@ private fun parseCliArgs(raw: String): Array<String> {
                 escaping = false
                 tokenStarted = true
             }
-            ch == '\\' -> escaping = true
-            inQuotes && ch == quoteChar -> inQuotes = false
+
+            ch == '\\' -> {
+                escaping = true
+            }
+
+            inQuotes && ch == quoteChar -> {
+                inQuotes = false
+            }
+
             !inQuotes && (ch == '\'' || ch == '"') -> {
                 inQuotes = true
                 quoteChar = ch
                 tokenStarted = true
             }
+
             !inQuotes && ch.isWhitespace() -> {
                 if (tokenStarted) {
                     args.add(current.toString())
@@ -81,6 +89,7 @@ private fun parseCliArgs(raw: String): Array<String> {
                     tokenStarted = false
                 }
             }
+
             else -> {
                 current.append(ch)
                 tokenStarted = true

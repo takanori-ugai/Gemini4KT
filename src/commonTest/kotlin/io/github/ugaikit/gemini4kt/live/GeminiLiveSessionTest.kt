@@ -240,16 +240,15 @@ class MockWebSocketSession : WebSocketSession {
         // No-op
     }
 
-    @Deprecated(
-        "Use send(Frame) instead",
-        ReplaceWith("send(Frame.Text(message))"),
-    ) // Suppress warning if needed or just implement
-
     /**
      * Handles send.
      *
      * @param message The message.
      */
+    @Deprecated(
+        "Use send(Frame) instead",
+        ReplaceWith("send(Frame.Text(message))"),
+    ) // Suppress warning if needed or just implement
     suspend fun send(message: String) {
         send(Frame.Text(message))
     }
@@ -264,16 +263,16 @@ class MockWebSocketSession : WebSocketSession {
         outgoing.trySend(frame)
     }
 
-    @Suppress("UNUSED_PARAMETER")
-    @Deprecated(
-        "Use close() instead",
-        ReplaceWith("close()"),
-    )
     /**
      * Handles close.
      *
      * @param reason The reason.
      */
+    @Suppress("UNUSED_PARAMETER")
+    @Deprecated(
+        "Use close() instead",
+        ReplaceWith("close()"),
+    )
     suspend fun close(reason: io.ktor.websocket.CloseReason) {
         // Unused parameter fixed by removing or suppressing. But here we override a deprecated
         // member?

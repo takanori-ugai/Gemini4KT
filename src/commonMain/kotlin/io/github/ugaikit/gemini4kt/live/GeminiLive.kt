@@ -89,13 +89,15 @@ class GeminiLive(
                 setup ?: run {
                     val generationConfig =
                         when {
-                            config?.generationConfig != null ->
+                            config?.generationConfig != null -> {
                                 config.generationConfig.copy(
                                     responseModalities =
                                         config.responseModalities
                                             ?: config.generationConfig.responseModalities,
                                     speechConfig = config.speechConfig ?: config.generationConfig.speechConfig,
                                 )
+                            }
+
                             config?.responseModalities != null || config?.speechConfig != null -> {
                                 val connectConfig = requireNotNull(config)
                                 io.github.ugaikit.gemini4kt.GenerationConfig(
@@ -103,7 +105,10 @@ class GeminiLive(
                                     speechConfig = connectConfig.speechConfig,
                                 )
                             }
-                            else -> null
+
+                            else -> {
+                                null
+                            }
                         }
 
                     // Ensure model has "models/" prefix if not present

@@ -42,18 +42,23 @@ class GenieSessionTest {
                                 assertEquals("""{"model":"genie-4"}""", body)
                                 respond("""{"id":"world","status":"idle"}""")
                             }
+
                             "/v1beta/interactions/world/auth_tokens" -> {
                                 assertEquals("server-key", request.headers["x-goog-api-key"])
                                 assertEquals("{}", body)
                                 respond("""{"auth_token":"auth_tokens/scoped"}""")
                             }
+
                             "/v1beta/interactions/world:webrtc" -> {
                                 assertEquals("auth_tokens/scoped", request.headers["x-goog-api-key"])
                                 assertNull(request.headers["Api-Revision"])
                                 assertEquals("""{"offer_sdp":"offer"}""", body)
                                 respond("""{"answer_sdp":"answer"}""")
                             }
-                            else -> error("Unexpected request path.")
+
+                            else -> {
+                                error("Unexpected request path.")
+                            }
                         }
                     },
                 )

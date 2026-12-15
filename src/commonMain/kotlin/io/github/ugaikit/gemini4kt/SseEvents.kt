@@ -22,7 +22,10 @@ internal suspend fun ByteReadChannel.consumeServerSentEvents(onPayload: suspend 
     while (true) {
         val line = readLine() ?: break
         when {
-            line.isEmpty() -> flushEvent()
+            line.isEmpty() -> {
+                flushEvent()
+            }
+
             line.startsWith("data:") -> {
                 val payload = line.removePrefix("data:").removePrefix(" ")
                 if (currentEvent.isNotEmpty()) {
@@ -30,8 +33,14 @@ internal suspend fun ByteReadChannel.consumeServerSentEvents(onPayload: suspend 
                 }
                 currentEvent.append(payload)
             }
-            line.startsWith(":") -> Unit
-            else -> Unit
+
+            line.startsWith(":") -> {
+                Unit
+            }
+
+            else -> {
+                Unit
+            }
         }
     }
 

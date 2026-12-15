@@ -127,7 +127,10 @@ object MusicGeneration {
         try {
             val session: LiveMusicSession =
                 when {
-                    sessionFactory != null -> sessionFactory()
+                    sessionFactory != null -> {
+                        sessionFactory()
+                    }
+
                     else -> {
                         val client = liveMusicClient ?: LiveMusic(resolvedApiKey, musicModel)
                         client.connect()
@@ -255,6 +258,7 @@ object MusicGeneration {
                     }
                     completed = eventObject["event_type"]?.jsonPrimitive?.content == "interaction.completed"
                 }
+
                 "step.delta" -> {
                     val delta = eventObject["delta"]?.jsonObject ?: return@collect
                     when (delta["type"]?.jsonPrimitive?.content) {
@@ -262,7 +266,10 @@ object MusicGeneration {
                         "text" -> delta["text"]?.jsonPrimitive?.content?.let(lyrics::append)
                     }
                 }
-                "error" -> error("Music generation stream failed: ${eventObject["error"]}")
+
+                "error" -> {
+                    error("Music generation stream failed: ${eventObject["error"]}")
+                }
             }
         }
 

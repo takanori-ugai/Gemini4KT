@@ -70,10 +70,13 @@ internal object InteractionMediaProcessingSerializer : KSerializer<InteractionMe
         value: InteractionMediaProcessing,
     ) {
         when (value) {
-            is InteractionVideoProcessing ->
+            is InteractionVideoProcessing -> {
                 encoder.encodeSerializableValue(InteractionVideoProcessing.serializer(), value)
-            is InteractionStaticProcessing ->
+            }
+
+            is InteractionStaticProcessing -> {
                 encoder.encodeSerializableValue(InteractionStaticProcessing.serializer(), value)
+            }
         }
     }
 
@@ -82,16 +85,29 @@ internal object InteractionMediaProcessingSerializer : KSerializer<InteractionMe
             decoder as? JsonDecoder ?: throw SerializationException("Media processing requires JSON.")
         val json = jsonDecoder.json
         return when (val element = jsonDecoder.decodeJsonElement()) {
-            is JsonPrimitive -> json.decodeFromJsonElement(InteractionVideoProcessing.serializer(), element)
+            is JsonPrimitive -> {
+                json.decodeFromJsonElement(InteractionVideoProcessing.serializer(), element)
+            }
+
             is JsonObject -> {
                 when (element["type"]) {
-                    JsonPrimitive("static") ->
+                    JsonPrimitive("static") -> {
                         json.decodeFromJsonElement(InteractionStaticProcessing.serializer(), element)
-                    JsonPrimitive("agentic") -> InteractionVideoProcessing.AGENTIC
-                    else -> throw SerializationException("Unsupported media processing type.")
+                    }
+
+                    JsonPrimitive("agentic") -> {
+                        InteractionVideoProcessing.AGENTIC
+                    }
+
+                    else -> {
+                        throw SerializationException("Unsupported media processing type.")
+                    }
                 }
             }
-            else -> throw SerializationException("Expected a media processing string or object.")
+
+            else -> {
+                throw SerializationException("Expected a media processing string or object.")
+            }
         }
     }
 }

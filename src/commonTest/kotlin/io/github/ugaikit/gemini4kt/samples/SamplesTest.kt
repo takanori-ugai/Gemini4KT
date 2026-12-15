@@ -310,6 +310,7 @@ class SamplesTest {
                      }
                      """
                             }
+
                             request.url.encodedPath.contains("/batches") -> {
                                 // List batches response
                                 """
@@ -318,7 +319,10 @@ class SamplesTest {
                      }
                      """
                             }
-                            else -> "{}"
+
+                            else -> {
+                                "{}"
+                            }
                         }
 
                     respond(

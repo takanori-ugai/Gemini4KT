@@ -942,7 +942,7 @@ class GeminiTest {
                     callCount++
                     val responseJson =
                         when (callCount) {
-                            1 ->
+                            1 -> {
                                 """
                                 {
                                   "candidates": [
@@ -963,7 +963,9 @@ class GeminiTest {
                                   ]
                                 }
                                 """.trimIndent()
-                            2 ->
+                            }
+
+                            2 -> {
                                 """
                                 {
                                   "candidates": [
@@ -984,7 +986,11 @@ class GeminiTest {
                                   ]
                                 }
                                 """.trimIndent()
-                            else -> """{"candidates":[{"content":{"parts":[{"text":"ok"}]}}]}"""
+                            }
+
+                            else -> {
+                                """{"candidates":[{"content":{"parts":[{"text":"ok"}]}}]}"""
+                            }
                         }
                     respond(responseJson, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
                 }
