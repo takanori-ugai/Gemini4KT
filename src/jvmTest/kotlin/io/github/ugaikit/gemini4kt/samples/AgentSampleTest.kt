@@ -72,21 +72,31 @@ class AgentSampleTest {
                                         ?: error("Create agent request did not include an id")
                                 """{"id":"$createdAgentId","base_agent":"antigravity-preview-09-2026"}"""
                             }
+
                             path == "/v1beta/agents" && request.method == HttpMethod.Get -> {
                                 val agentId = createdAgentId ?: error("Agent id was not captured before get")
                                 assertEquals("5", request.url.parameters["pageSize"])
                                 """{"agents":[{"id":"$agentId"}],"nextPageToken":""}"""
                             }
+
                             path.startsWith("/v1beta/agents/") -> {
                                 val agentId = createdAgentId ?: error("Agent id was not captured before agent lookup")
                                 assertEquals("/v1beta/agents/$agentId", path)
                                 when (request.method) {
-                                    HttpMethod.Get ->
+                                    HttpMethod.Get -> {
                                         """{"id":"$agentId","base_agent":"antigravity-preview-09-2026"}"""
-                                    HttpMethod.Delete -> ""
-                                    else -> error("Unexpected method for /v1beta/agents/$agentId: ${request.method}")
+                                    }
+
+                                    HttpMethod.Delete -> {
+                                        ""
+                                    }
+
+                                    else -> {
+                                        error("Unexpected method for /v1beta/agents/$agentId: ${request.method}")
+                                    }
                                 }
                             }
+
                             path == "/v1beta/interactions" -> {
                                 assertEquals(HttpMethod.Post, request.method)
                                 val body = (request.body as TextContent).text
@@ -94,7 +104,10 @@ class AgentSampleTest {
                                 assertTrue(body.contains("\"agent\":\"$agentId\""))
                                 """{"id":"interaction-1","status":"completed","output_text":"It is a short demo agent."}"""
                             }
-                            else -> error("Unexpected request path: ${request.url}")
+
+                            else -> {
+                                error("Unexpected request path: ${request.url}")
+                            }
                         }
 
                     respond(

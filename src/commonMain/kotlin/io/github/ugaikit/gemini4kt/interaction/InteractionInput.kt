@@ -161,19 +161,37 @@ object InteractionInputSerializer : KSerializer<InteractionInput> {
                 ?: throw SerializationException("InteractionInput can only be serialized as JSON.")
 
         when (value) {
-            is InteractionInput.Text -> jsonEncoder.encodeString(value.value)
-            is InteractionInput.SingleContent -> jsonEncoder.encodeSerializableValue(Content.serializer(), value.value)
-            is InteractionInput.SingleInteractionContent ->
+            is InteractionInput.Text -> {
+                jsonEncoder.encodeString(value.value)
+            }
+
+            is InteractionInput.SingleContent -> {
+                jsonEncoder.encodeSerializableValue(Content.serializer(), value.value)
+            }
+
+            is InteractionInput.SingleInteractionContent -> {
                 jsonEncoder.encodeSerializableValue(InteractionContent.serializer(), value.value)
-            is InteractionInput.ContentList ->
+            }
+
+            is InteractionInput.ContentList -> {
                 jsonEncoder.encodeSerializableValue(ArraySerializer(Content.serializer()), value.value)
-            is InteractionInput.InteractionContentList ->
+            }
+
+            is InteractionInput.InteractionContentList -> {
                 jsonEncoder.encodeSerializableValue(ArraySerializer(InteractionContent.serializer()), value.value)
-            is InteractionInput.StepList ->
+            }
+
+            is InteractionInput.StepList -> {
                 jsonEncoder.encodeSerializableValue(ArraySerializer(InteractionStep.serializer()), value.value)
-            is InteractionInput.TurnList ->
+            }
+
+            is InteractionInput.TurnList -> {
                 jsonEncoder.encodeSerializableValue(ArraySerializer(InteractionTurn.serializer()), value.value)
-            is InteractionInput.RawJson -> jsonEncoder.encodeJsonElement(value.value)
+            }
+
+            is InteractionInput.RawJson -> {
+                jsonEncoder.encodeJsonElement(value.value)
+            }
         }
     }
 
@@ -192,12 +210,14 @@ object InteractionInputSerializer : KSerializer<InteractionInput> {
  */
 internal fun JsonElement.toInteractionInput(jsonDecoder: JsonDecoder? = null): InteractionInput =
     when (this) {
-        is JsonPrimitive ->
+        is JsonPrimitive -> {
             if (isString) {
                 InteractionInput.Text(content)
             } else {
                 InteractionInput.RawJson(this)
             }
+        }
+
         is JsonObject -> {
             if (jsonDecoder != null && ("parts" in this || "role" in this)) {
                 val json = jsonDecoder
@@ -219,6 +239,7 @@ internal fun JsonElement.toInteractionInput(jsonDecoder: JsonDecoder? = null): I
                 InteractionInput.RawJson(this)
             }
         }
+
         is JsonArray -> {
             if (isEmpty() || jsonDecoder == null) {
                 InteractionInput.ContentList(emptyArray())
@@ -241,6 +262,7 @@ internal fun JsonElement.toInteractionInput(jsonDecoder: JsonDecoder? = null): I
                                 InteractionInput.RawJson(this)
                             }
                         }
+
                         "role" in firstObject && "content" in firstObject -> {
                             val json = jsonDecoder
                             runCatching {
@@ -254,6 +276,7 @@ internal fun JsonElement.toInteractionInput(jsonDecoder: JsonDecoder? = null): I
                                 InteractionInput.RawJson(this)
                             }
                         }
+
                         "type" in firstObject -> {
                             val json = jsonDecoder
                             runCatching {
@@ -267,6 +290,7 @@ internal fun JsonElement.toInteractionInput(jsonDecoder: JsonDecoder? = null): I
                                 InteractionInput.RawJson(this)
                             }
                         }
+
                         "parts" in firstObject || "role" in firstObject -> {
                             val json = jsonDecoder
                             runCatching {
@@ -280,7 +304,10 @@ internal fun JsonElement.toInteractionInput(jsonDecoder: JsonDecoder? = null): I
                                 InteractionInput.RawJson(this)
                             }
                         }
-                        else -> InteractionInput.RawJson(this)
+
+                        else -> {
+                            InteractionInput.RawJson(this)
+                        }
                     }
                 }
             }

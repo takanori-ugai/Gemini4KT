@@ -27,7 +27,7 @@ class FunctionExample4Test {
                     callCount++
                     val responseText =
                         when (callCount) {
-                            1 ->
+                            1 -> {
                                 """
                                 {
                                   "candidates": [
@@ -46,7 +46,9 @@ class FunctionExample4Test {
                                   ]
                                 }
                                 """
-                            2 ->
+                            }
+
+                            2 -> {
                                 """
                                 {
                                   "candidates": [
@@ -65,7 +67,9 @@ class FunctionExample4Test {
                                   ]
                                 }
                                 """
-                            3 ->
+                            }
+
+                            3 -> {
                                 """
                                 {
                                   "candidates": [
@@ -84,7 +88,9 @@ class FunctionExample4Test {
                                   ]
                                 }
                                 """
-                            else ->
+                            }
+
+                            else -> {
                                 """
                                 {
                                   "candidates": [
@@ -100,6 +106,7 @@ class FunctionExample4Test {
                                   ]
                                 }
                                 """
+                            }
                         }
                     respond(
                         content = ByteReadChannel(responseText.trimIndent()),

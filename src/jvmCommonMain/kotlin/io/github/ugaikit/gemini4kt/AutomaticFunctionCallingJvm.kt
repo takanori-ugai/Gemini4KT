@@ -86,12 +86,19 @@ private suspend fun invokeBoundFunction(
 
         if (rawArg == null) {
             when {
-                parameter.isOptional -> Unit
-                parameter.type.isMarkedNullable -> arguments[parameter] = null
-                else ->
+                parameter.isOptional -> {
+                    Unit
+                }
+
+                parameter.type.isMarkedNullable -> {
+                    arguments[parameter] = null
+                }
+
+                else -> {
                     throw IllegalArgumentException(
                         "Missing required argument '$parameterName' for function '${function.name}'.",
                     )
+                }
             }
         } else {
             arguments[parameter] = jsonElementToKotlinValue(rawArg, parameter.type)
@@ -100,9 +107,15 @@ private suspend fun invokeBoundFunction(
 
     val result = function.callSuspendBy(arguments)
     return when (result) {
-        is FunctionResponse -> result
-        is JsonObject -> FunctionResponse(name = function.name, response = result)
-        else ->
+        is FunctionResponse -> {
+            result
+        }
+
+        is JsonObject -> {
+            FunctionResponse(name = function.name, response = result)
+        }
+
+        else -> {
             FunctionResponse(
                 name = function.name,
                 response =
@@ -110,6 +123,7 @@ private suspend fun invokeBoundFunction(
                         put("result", anyToJsonElement(result))
                     },
             )
+        }
     }
 }
 
@@ -124,12 +138,30 @@ private fun jsonElementToKotlinValue(
     }
 
     return when (type.classifier) {
-        String::class -> element.jsonPrimitive.content
-        Int::class -> element.jsonPrimitive.int
-        Long::class -> element.jsonPrimitive.long
-        Double::class -> element.jsonPrimitive.double
-        Float::class -> element.jsonPrimitive.float
-        Boolean::class -> element.jsonPrimitive.boolean
+        String::class -> {
+            element.jsonPrimitive.content
+        }
+
+        Int::class -> {
+            element.jsonPrimitive.int
+        }
+
+        Long::class -> {
+            element.jsonPrimitive.long
+        }
+
+        Double::class -> {
+            element.jsonPrimitive.double
+        }
+
+        Float::class -> {
+            element.jsonPrimitive.float
+        }
+
+        Boolean::class -> {
+            element.jsonPrimitive.boolean
+        }
+
         List::class, MutableList::class, Collection::class, Iterable::class -> {
             val itemType =
                 type.arguments.firstOrNull()?.type
@@ -137,6 +169,7 @@ private fun jsonElementToKotlinValue(
             val array = element as? JsonArray ?: throw IllegalArgumentException("Expected JsonArray but got $element")
             array.map { item -> jsonElementToKotlinValue(item, itemType) }
         }
+
         Set::class, MutableSet::class -> {
             val itemType =
                 type.arguments.firstOrNull()?.type
@@ -144,6 +177,7 @@ private fun jsonElementToKotlinValue(
             val array = element as? JsonArray ?: throw IllegalArgumentException("Expected JsonArray but got $element")
             array.mapTo(linkedSetOf()) { item -> jsonElementToKotlinValue(item, itemType) }
         }
+
         Map::class, MutableMap::class -> {
             val keyType = type.arguments.getOrNull(0)?.type
             require(keyType?.classifier == String::class) {
@@ -161,27 +195,44 @@ private fun jsonElementToKotlinValue(
                 }
             }
         }
-        JsonElement::class -> element
-        JsonObject::class ->
+
+        JsonElement::class -> {
+            element
+        }
+
+        JsonObject::class -> {
             element as? JsonObject
                 ?: throw IllegalArgumentException("Expected JsonObject but got $element")
-        JsonArray::class ->
+        }
+
+        JsonArray::class -> {
             element as? JsonArray
                 ?: throw IllegalArgumentException("Expected JsonArray but got $element")
-        else ->
+        }
+
+        else -> {
             kotlinx.serialization.json.Json
                 .decodeFromJsonElement(serializer(type), element)
+        }
     }
 }
 
 private fun jsonElementToUntypedKotlinValue(element: JsonElement): Any? =
     when (element) {
-        is JsonNull -> null
-        is JsonObject ->
+        is JsonNull -> {
+            null
+        }
+
+        is JsonObject -> {
             element.mapValues { (_, value) ->
                 jsonElementToUntypedKotlinValue(value)
             }
-        is JsonArray -> element.map { item -> jsonElementToUntypedKotlinValue(item) }
+        }
+
+        is JsonArray -> {
+            element.map { item -> jsonElementToUntypedKotlinValue(item) }
+        }
+
         is JsonPrimitive -> {
             if (element.isString) {
                 element.content
@@ -193,31 +244,66 @@ private fun jsonElementToUntypedKotlinValue(element: JsonElement): Any? =
 
 private fun anyToJsonElement(value: Any?): JsonElement =
     when (value) {
-        null -> JsonNull
-        Unit -> buildJsonObject { }
-        is JsonElement -> value
-        is String -> JsonPrimitive(value)
-        is Int -> JsonPrimitive(value)
-        is Long -> JsonPrimitive(value)
-        is Double -> JsonPrimitive(value)
-        is Float -> JsonPrimitive(value)
-        is Boolean -> JsonPrimitive(value)
-        is Map<*, *> ->
+        null -> {
+            JsonNull
+        }
+
+        Unit -> {
+            buildJsonObject { }
+        }
+
+        is JsonElement -> {
+            value
+        }
+
+        is String -> {
+            JsonPrimitive(value)
+        }
+
+        is Int -> {
+            JsonPrimitive(value)
+        }
+
+        is Long -> {
+            JsonPrimitive(value)
+        }
+
+        is Double -> {
+            JsonPrimitive(value)
+        }
+
+        is Float -> {
+            JsonPrimitive(value)
+        }
+
+        is Boolean -> {
+            JsonPrimitive(value)
+        }
+
+        is Map<*, *> -> {
             buildJsonObject {
                 value.forEach { (k, v) ->
                     require(k is String) { "Only String map keys are supported in function responses." }
                     put(k, anyToJsonElement(v))
                 }
             }
-        is Iterable<*> ->
+        }
+
+        is Iterable<*> -> {
             buildJsonArray {
                 value.forEach { add(anyToJsonElement(it)) }
             }
-        is Array<*> ->
+        }
+
+        is Array<*> -> {
             buildJsonArray {
                 value.forEach { add(anyToJsonElement(it)) }
             }
-        else -> throw IllegalArgumentException("Unsupported return type for automatic binding: ${value::class}")
+        }
+
+        else -> {
+            throw IllegalArgumentException("Unsupported return type for automatic binding: ${value::class}")
+        }
     }
 
 private fun hasExtensionReceiver(function: KFunction<*>): Boolean = function.parameters.any { it.kind == Kind.EXTENSION_RECEIVER }

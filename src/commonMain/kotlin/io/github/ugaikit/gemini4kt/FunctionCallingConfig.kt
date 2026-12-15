@@ -53,14 +53,17 @@ class FunctionCallingConfigBuilder {
     fun build(): FunctionCallingConfig {
         val allowedNames = allowedFunctionNames.toTypedArray()
         when (mode) {
-            Mode.ANY, Mode.VALIDATED ->
+            Mode.ANY, Mode.VALIDATED -> {
                 require(allowedNames.isNotEmpty()) {
                     "allowedFunctionNames must not be empty when mode is $mode."
                 }
-            Mode.AUTO, Mode.NONE, Mode.MODE_UNSPECIFIED ->
+            }
+
+            Mode.AUTO, Mode.NONE, Mode.MODE_UNSPECIFIED -> {
                 require(allowedNames.isEmpty()) {
                     "allowedFunctionNames must be empty when mode is $mode."
                 }
+            }
         }
         return FunctionCallingConfig(mode, allowedNames)
     }

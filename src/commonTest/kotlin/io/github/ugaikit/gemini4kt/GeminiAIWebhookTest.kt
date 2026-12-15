@@ -67,6 +67,7 @@ class GeminiAIWebhookTest {
                                 {"id":"wh_123","name":"Build status","uri":"https://example.com/webhook","subscribed_events":["interaction.completed"],"state":"enabled"}
                                 """.trimIndent()
                             }
+
                             path == "/v1beta/webhooks" && request.method == HttpMethod.Get -> {
                                 assertEquals("10", request.url.parameters["page_size"])
                                 assertEquals("next-token", request.url.parameters["page_token"])
@@ -74,11 +75,18 @@ class GeminiAIWebhookTest {
                                 {"webhooks":[{"id":"wh_123","uri":"https://example.com/webhook"}],"next_page_token":"next-token"}
                                 """.trimIndent()
                             }
+
                             path == "/v1beta/webhooks/wh_123" && request.method == HttpMethod.Get -> {
                                 """{"id":"wh_123","uri":"https://example.com/webhook"}"""
                             }
-                            path == "/v1beta/webhooks/wh_123" && request.method == HttpMethod.Delete -> ""
-                            else -> error("Unexpected request: ${request.method} ${request.url}")
+
+                            path == "/v1beta/webhooks/wh_123" && request.method == HttpMethod.Delete -> {
+                                ""
+                            }
+
+                            else -> {
+                                error("Unexpected request: ${request.method} ${request.url}")
+                            }
                         }
 
                     respond(

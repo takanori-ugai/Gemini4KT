@@ -1,4 +1,4 @@
-/**
+/*
  * Provides platform-specific implementations for the native platform.
  */
 package io.github.ugaikit.gemini4kt
@@ -26,12 +26,12 @@ actual fun createHttpClient(
 
 internal actual val platformDefaultRequestTimeoutMillis: Long? = 60_000
 
-@OptIn(ExperimentalForeignApi::class)
 /**
  * Retrieves the API key from the environment variables for the native platform.
  *
  * @return The API key as a [String].
  */
+@OptIn(ExperimentalForeignApi::class)
 internal actual fun getApiKey(): String =
     requireNonBlankCredential(
         getenv("GEMINI_API_KEY")?.toKString(),

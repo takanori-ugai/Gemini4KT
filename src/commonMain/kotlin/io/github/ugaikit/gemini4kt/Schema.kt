@@ -108,14 +108,20 @@ object AdditionalPropertiesSerializer : KSerializer<AdditionalProperties> {
 
         val element = jsonDecoder.decodeJsonElement()
         return when (element) {
-            is JsonPrimitive ->
+            is JsonPrimitive -> {
                 element.booleanOrNull?.let { AdditionalProperties.BooleanValue(it) }
                     ?: throw SerializationException("Expected additionalProperties to be a boolean or schema.")
-            is JsonObject ->
+            }
+
+            is JsonObject -> {
                 AdditionalProperties.SchemaValue(
                     jsonDecoder.json.decodeFromJsonElement(Schema.serializer(), element),
                 )
-            else -> throw SerializationException("Expected additionalProperties to be a boolean or schema object.")
+            }
+
+            else -> {
+                throw SerializationException("Expected additionalProperties to be a boolean or schema object.")
+            }
         }
     }
 }

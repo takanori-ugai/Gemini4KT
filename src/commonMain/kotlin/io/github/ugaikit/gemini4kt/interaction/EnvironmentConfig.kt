@@ -108,15 +108,21 @@ object InteractionEnvironmentSerializer : KSerializer<InteractionEnvironment> {
 
         val element = jsonDecoder.decodeJsonElement()
         return when (element) {
-            is JsonPrimitive ->
+            is JsonPrimitive -> {
                 if (element.isString) {
                     EnvironmentReference(element.content)
                 } else {
                     throw SerializationException("InteractionEnvironment string references must be strings.")
                 }
-            is JsonObject ->
+            }
+
+            is JsonObject -> {
                 jsonDecoder.json.decodeFromJsonElement(EnvironmentConfig.serializer(), element)
-            else -> throw SerializationException("InteractionEnvironment must be a string or object.")
+            }
+
+            else -> {
+                throw SerializationException("InteractionEnvironment must be a string or object.")
+            }
         }
     }
 }

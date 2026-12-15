@@ -47,12 +47,18 @@ data class DecisionInput(
 
     private fun blocks(): List<JsonObject> =
         when (value) {
-            is JsonObject -> listOf(value)
+            is JsonObject -> {
+                listOf(value)
+            }
+
             is JsonArray -> {
                 require(value.isNotEmpty()) { "Decision input must contain at least one content block." }
                 value.map { it as? JsonObject ?: throw IllegalArgumentException("Expected a decision content object.") }
             }
-            else -> throw IllegalArgumentException("Expected a decision content object or array.")
+
+            else -> {
+                throw IllegalArgumentException("Expected a decision content object or array.")
+            }
         }
 }
 

@@ -65,14 +65,21 @@ object AgentBaseEnvironmentSerializer : KSerializer<AgentBaseEnvironment> {
 
         val element = jsonDecoder.decodeJsonElement()
         return when (element) {
-            is JsonPrimitive ->
+            is JsonPrimitive -> {
                 if (element.isString) {
                     AgentEnvironmentReference(element.content)
                 } else {
                     throw SerializationException("Agent environment references must be strings.")
                 }
-            is JsonObject -> jsonDecoder.json.decodeFromJsonElement(AgentEnvironment.serializer(), element)
-            else -> throw SerializationException("Agent base environment must be a string or object.")
+            }
+
+            is JsonObject -> {
+                jsonDecoder.json.decodeFromJsonElement(AgentEnvironment.serializer(), element)
+            }
+
+            else -> {
+                throw SerializationException("Agent base environment must be a string or object.")
+            }
         }
     }
 }

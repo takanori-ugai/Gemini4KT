@@ -21,10 +21,22 @@ private fun buildTypeSchema(type: KType): Schema {
     val classifier = type.classifier
     val baseSchema =
         when (classifier) {
-            Int::class, Long::class -> Schema(type = "integer")
-            String::class -> Schema(type = "string")
-            Boolean::class -> Schema(type = "boolean")
-            Double::class, Float::class -> Schema(type = "number")
+            Int::class, Long::class -> {
+                Schema(type = "integer")
+            }
+
+            String::class -> {
+                Schema(type = "string")
+            }
+
+            Boolean::class -> {
+                Schema(type = "boolean")
+            }
+
+            Double::class, Float::class -> {
+                Schema(type = "number")
+            }
+
             List::class, MutableList::class, Set::class, MutableSet::class, Collection::class, Iterable::class -> {
                 val elementType =
                     type.arguments.firstOrNull()?.type
@@ -33,6 +45,7 @@ private fun buildTypeSchema(type: KType): Schema {
                         )
                 Schema(type = "array", items = buildTypeSchema(elementType))
             }
+
             Map::class, MutableMap::class -> {
                 val keyType = type.arguments.getOrNull(0)?.type
                 require(keyType?.classifier == String::class) {
@@ -48,7 +61,10 @@ private fun buildTypeSchema(type: KType): Schema {
                     additionalProperties = AdditionalProperties.SchemaValue(buildTypeSchema(valueType)),
                 )
             }
-            else -> buildDescriptorSchema(serializer(type).descriptor)
+
+            else -> {
+                buildDescriptorSchema(serializer(type).descriptor)
+            }
         }
 
     return baseSchema.copy(nullable = type.isMarkedNullable)
@@ -57,20 +73,36 @@ private fun buildTypeSchema(type: KType): Schema {
 private fun buildDescriptorSchema(descriptor: SerialDescriptor): Schema {
     val baseSchema =
         when (descriptor.kind) {
-            PrimitiveKind.INT, PrimitiveKind.LONG -> Schema(type = "integer")
-            PrimitiveKind.STRING -> Schema(type = "string")
-            PrimitiveKind.BOOLEAN -> Schema(type = "boolean")
-            PrimitiveKind.DOUBLE, PrimitiveKind.FLOAT -> Schema(type = "number")
-            SerialKind.ENUM ->
+            PrimitiveKind.INT, PrimitiveKind.LONG -> {
+                Schema(type = "integer")
+            }
+
+            PrimitiveKind.STRING -> {
+                Schema(type = "string")
+            }
+
+            PrimitiveKind.BOOLEAN -> {
+                Schema(type = "boolean")
+            }
+
+            PrimitiveKind.DOUBLE, PrimitiveKind.FLOAT -> {
+                Schema(type = "number")
+            }
+
+            SerialKind.ENUM -> {
                 Schema(
                     type = "string",
                     enum = List(descriptor.elementsCount) { index -> descriptor.getElementName(index) },
                 )
-            StructureKind.LIST ->
+            }
+
+            StructureKind.LIST -> {
                 Schema(
                     type = "array",
                     items = buildDescriptorSchema(descriptor.getElementDescriptor(0)),
                 )
+            }
+
             StructureKind.MAP -> {
                 val keyDescriptor = descriptor.getElementDescriptor(0)
                 require(keyDescriptor.kind == PrimitiveKind.STRING) {
@@ -84,7 +116,8 @@ private fun buildDescriptorSchema(descriptor: SerialDescriptor): Schema {
                         ),
                 )
             }
-            StructureKind.CLASS, StructureKind.OBJECT ->
+
+            StructureKind.CLASS, StructureKind.OBJECT -> {
                 Schema(
                     type = "object",
                     properties =
@@ -105,7 +138,11 @@ private fun buildDescriptorSchema(descriptor: SerialDescriptor): Schema {
                             }
                         },
                 )
-            else -> throw IllegalArgumentException("Unsupported parameter type: ${descriptor.serialName}")
+            }
+
+            else -> {
+                throw IllegalArgumentException("Unsupported parameter type: ${descriptor.serialName}")
+            }
         }
 
     return baseSchema.copy(nullable = descriptor.isNullable)
