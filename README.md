@@ -21,6 +21,44 @@ source .env
 
 `.env` is ignored by git so your key stays local. Look at `src/commonTest/kotlin/io/github/ugaikit/gemini4kt/samples` for sample usage.
 
+### Gemini Nano Banana 3 image generation
+
+Run the JVM text-to-image sample with a paid-tier Gemini API key. The sample
+saves the generated PNG to `gemini-native-image.png`.
+
+```bash
+./gradlew jvmRun -PmainClass=io.github.ugaikit.gemini4kt.samples.TextToImageSample
+```
+
+For transparent PNG output with the Interactions API:
+
+```kotlin
+val interaction = client.createInteraction(
+    CreateInteractionRequest(
+        model = "gemini-nano-banana-3",
+        input = "A watercolor fern on a transparent background",
+        responseFormat = ImageResponseFormat(
+            mimeType = "image/png",
+            imageSize = "2K",
+            background = "transparent",
+        ),
+    ),
+)
+```
+
+Use the `model_output` steps to read all generated images when the prompt
+requests multiple layers or cutouts. For upscaling or layered SVG output, set
+`InteractionGenerationConfig.imageConfig` to `InteractionImageConfig(task = "upscale")`
+or `InteractionImageConfig(task = "svg_layering")`. For 4K or 8K upscaling and
+layered SVG, configure a request timeout of at least 300 seconds.
+
+With `generateContent` on `v1beta`, use `ImageConfig` with `background = "TRANSPARENT"`
+or `task = "UPSCALE"` / `"SVG_LAYERING"`. Both APIs accept `"8K"` as an image size.
+For mask-based editing, mark the input images using `InteractionAnnotation` with
+`type = "image_metadata"` and `referenceType = "base_image"` / `"mask"` in Interactions,
+or `Part.imageMetadata` with `ImageMetadata("BASE_IMAGE")` / `ImageMetadata("MASK")` in
+`generateContent`. See the [Nano Banana REST guide](https://aistudio.google.com/docs/image-generation?codelanguage=rest).
+
 ### Generate Content request storage
 
 For paid-tier projects created on or after October 26, 2026, the Generate Content API

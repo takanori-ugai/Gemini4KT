@@ -4,6 +4,7 @@ import io.github.ugaikit.gemini4kt.GeminiAI
 import io.github.ugaikit.gemini4kt.GeminiException
 import io.github.ugaikit.gemini4kt.getApiKey
 import io.github.ugaikit.gemini4kt.interaction.CreateInteractionRequest
+import io.github.ugaikit.gemini4kt.interaction.ImageResponseFormat
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.SerializationException
 import java.io.IOException
@@ -11,11 +12,11 @@ import java.nio.file.Files
 import java.nio.file.Paths
 import java.util.Base64
 
-private const val IMAGE_MODEL = "gemini-nano-banana-2.1"
+private const val IMAGE_MODEL = "gemini-nano-banana-3"
 private const val DEFAULT_OUTPUT_FILE = "gemini-native-image.png"
 
 /**
- * Minimal text-to-image sample for Nano Banana 2.1.
+ * Minimal text-to-image sample for Nano Banana 3.
  */
 object TextToImageSample {
     /**
@@ -39,20 +40,27 @@ object TextToImageSample {
                     CreateInteractionRequest(
                         model = IMAGE_MODEL,
                         input = prompt,
+                        responseFormat = ImageResponseFormat(mimeType = "image/png"),
                     ),
                 )
 
-            val generatedImage =
-                interaction.outputs?.lastOrNull { content ->
-                    content.type == "image" && content.data?.isNotBlank() == true
-                }
+            val imageData =
+                interaction.steps
+                    .orEmpty()
+                    .asSequence()
+                    .filter { it.type == "model_output" }
+                    .flatMap { it.content.orEmpty().asSequence() }
+                    .lastOrNull { it.type == "image" && !it.data.isNullOrBlank() }
+                    ?.data
+                    ?: interaction.outputImage?.data?.takeIf(String::isNotBlank)
+                    ?: interaction.outputs?.lastOrNull { it.type == "image" && !it.data.isNullOrBlank() }?.data
 
-            if (generatedImage?.data == null) {
+            if (imageData == null) {
                 println("No generated image was returned.")
                 return
             }
 
-            val imageBytes = Base64.getDecoder().decode(generatedImage.data)
+            val imageBytes = Base64.getDecoder().decode(imageData)
             Files.write(Paths.get(outputPath), imageBytes)
 
             println("Image saved as ${Paths.get(outputPath).toAbsolutePath()}")

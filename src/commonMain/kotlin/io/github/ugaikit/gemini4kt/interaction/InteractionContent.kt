@@ -150,6 +150,8 @@ data class InteractionThoughtSummary(
  * @property startIndex Optional inclusive start index in the associated content.
  * @property endIndex Optional exclusive end index in the associated content.
  * @property source Optional source identifier.
+ * @property type Annotation type, such as "image_metadata".
+ * @property referenceType Image role for mask-based editing ("base_image" or "mask").
  */
 @OptIn(ExperimentalJsExport::class)
 @JsExport
@@ -158,4 +160,6 @@ data class InteractionAnnotation(
     @SerialName("start_index") val startIndex: Int? = null,
     @SerialName("end_index") val endIndex: Int? = null,
     val source: String? = null,
+    val type: String? = null,
+    @SerialName("reference_type") val referenceType: String? = null,
 )

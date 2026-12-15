@@ -65,13 +65,25 @@ class TextToImageSampleTest {
                     assertEquals(HttpMethod.Post, request.method)
                     assertTrue(request.url.toString().endsWith("/v1beta/interactions"))
                     assertEquals("test-key", request.headers["x-goog-api-key"])
+                    assertEquals("2026-05-20", request.headers["Api-Revision"])
 
                     val body = (request.body as TextContent).text
-                    assertTrue(body.contains("\"model\":\"gemini-nano-banana-2.1\""))
-                    assertTrue(body.contains("Create a picture of a nano banana dish in a fancy restaurant with a Gemini theme"))
+                    assertTrue(body.contains("\"model\":\"gemini-nano-banana-3\""))
+                    assertTrue(body.contains(""" "response_format":{"type":"image","mime_type":"image/png"} """.trim()))
+                    val prompt = "Create a picture of a nano banana dish in a fancy restaurant with a Gemini theme"
+                    assertTrue(body.contains(prompt))
 
                     respond(
-                        """{"id":"v1_img","status":"completed","outputs":[{"type":"image","data":"$base64Image","mime_type":"image/png"}]}""",
+                        """
+                        {
+                          "id":"v1_img",
+                          "status":"completed",
+                          "steps":[
+                            {"type":"model_output","content":[{"type":"image","data":"$base64Image","mime_type":"image/png"}]},
+                            {"type":"thought","content":[{"type":"image","data":"AQID","mime_type":"image/png"}]}
+                          ]
+                        }
+                        """.trimIndent(),
                         HttpStatusCode.OK,
                         headersOf(HttpHeaders.ContentType, "application/json"),
                     )

@@ -4,6 +4,7 @@ package io.github.ugaikit.gemini4kt.interaction
 
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Required
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -12,6 +13,7 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNames
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -60,6 +62,8 @@ data class AudioResponseFormat(
 
 /**
  * Response format for image output.
+ *
+ * @property background Background mode ("auto", "opaque", or "transparent").
  */
 @OptIn(ExperimentalJsExport::class)
 @JsExport
@@ -67,10 +71,11 @@ data class AudioResponseFormat(
 data class ImageResponseFormat(
     @Required
     override val type: String = "image",
-    val mimeType: String? = null,
+    @SerialName("mime_type") @JsonNames("mimeType") val mimeType: String? = null,
     val delivery: String? = null,
-    val aspectRatio: String? = null,
-    val imageSize: String? = null,
+    @SerialName("aspect_ratio") @JsonNames("aspectRatio") val aspectRatio: String? = null,
+    @SerialName("image_size") @JsonNames("imageSize") val imageSize: String? = null,
+    val background: String? = null,
 ) : ResponseFormat
 
 /**

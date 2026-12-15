@@ -8,7 +8,9 @@ import kotlin.js.JsExport
  * Configures the image generation parameters.
  *
  * @property aspectRatio The aspect ratio of the generated image (e.g., "16:9", "4:3", "1:1").
- * @property imageSize The size of the generated image (e.g., "2K").
+ * @property imageSize The size of the generated image (e.g., "2K" or "8K").
+ * @property background The background mode ("AUTO", "OPAQUE", or "TRANSPARENT").
+ * @property task An image task override such as "UPSCALE" or "SVG_LAYERING".
  */
 @OptIn(ExperimentalJsExport::class)
 @JsExport
@@ -16,6 +18,8 @@ import kotlin.js.JsExport
 data class ImageConfig(
     val aspectRatio: String? = null,
     val imageSize: String? = null,
+    val background: String? = null,
+    val task: String? = null,
 )
 
 /**
@@ -32,6 +36,12 @@ class ImageConfigBuilder {
      */
     var imageSize: String? = null
 
+    /** Background mode for the generated image. */
+    var background: String? = null
+
+    /** Optional image task override. */
+    var task: String? = null
+
     /**
      * Handles aspect ratio.
      *
@@ -46,6 +56,12 @@ class ImageConfigBuilder {
      */
     fun imageSize(init: () -> String) = apply { imageSize = init() }
 
+    /** Sets the background mode. */
+    fun background(init: () -> String) = apply { background = init() }
+
+    /** Sets the image task override. */
+    fun task(init: () -> String) = apply { task = init() }
+
     /**
      * Handles build.
      */
@@ -53,6 +69,8 @@ class ImageConfigBuilder {
         ImageConfig(
             aspectRatio = aspectRatio,
             imageSize = imageSize,
+            background = background,
+            task = task,
         )
 }
 

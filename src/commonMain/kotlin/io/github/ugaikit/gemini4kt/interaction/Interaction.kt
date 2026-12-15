@@ -472,6 +472,7 @@ data class InteractionModalityTokenCount(
  * @property thinkingSummaries Optional reasoning summary mode.
  * @property maxOutputTokens Optional output token limit.
  * @property videoConfig Optional Omni video task override.
+ * @property imageConfig Optional image task override.
  * @property speechConfig Optional speech configuration.
  * @property transcriptionConfig Optional configuration for dedicated transcription models.
  */
@@ -490,6 +491,7 @@ data class InteractionGenerationConfig(
     @SerialName("speech_config") val speechConfig: SpeechConfig? = null,
     @SerialName("video_config") val videoConfig: InteractionVideoConfig? = null,
     @SerialName("transcription_config") val transcriptionConfig: InteractionTranscriptionConfig? = null,
+    @SerialName("image_config") val imageConfig: InteractionImageConfig? = null,
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -509,7 +511,7 @@ data class InteractionGenerationConfig(
         if (videoConfig != other.videoConfig) return false
         if (transcriptionConfig != other.transcriptionConfig) return false
 
-        return true
+        return imageConfig == other.imageConfig
     }
 
     override fun hashCode(): Int {
@@ -524,7 +526,7 @@ data class InteractionGenerationConfig(
         result = 31 * result + (speechConfig?.hashCode() ?: 0)
         result = 31 * result + (videoConfig?.hashCode() ?: 0)
         result = 31 * result + (transcriptionConfig?.hashCode() ?: 0)
-        return result
+        return imageConfig?.let { 31 * result + it.hashCode() } ?: result
     }
 }
 

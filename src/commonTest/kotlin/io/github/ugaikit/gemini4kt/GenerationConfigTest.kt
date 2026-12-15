@@ -60,7 +60,9 @@ class GenerationConfigTest {
             generationConfig {
                 imageConfig {
                     aspectRatio { "16:9" }
-                    imageSize { "2K" }
+                    imageSize { "8K" }
+                    background { "TRANSPARENT" }
+                    task { "SVG_LAYERING" }
                 }
             }
 
@@ -68,7 +70,30 @@ class GenerationConfigTest {
 
         assertTrue(jsonString.contains("\"imageConfig\":"))
         assertTrue(jsonString.contains("\"aspectRatio\": \"16:9\""))
-        assertTrue(jsonString.contains("\"imageSize\": \"2K\""))
+        assertTrue(jsonString.contains("\"imageSize\": \"8K\""))
+        assertTrue(jsonString.contains("\"background\": \"TRANSPARENT\""))
+        assertTrue(jsonString.contains("\"task\": \"SVG_LAYERING\""))
+    }
+
+    @Test
+    fun imageMetadataUsesGenerateContentFieldNames() {
+        val imagePart =
+            part {
+                inlineData {
+                    mimeType { "image/png" }
+                    data { "AQID" }
+                }
+                imageMetadata { ImageMetadata("MASK") }
+            }
+
+        assertEquals(
+            json.parseToJsonElement(
+                """
+                {"inlineData":{"mimeType":"image/png","data":"AQID"},"imageMetadata":{"referenceType":"MASK"}}
+                """.trimIndent(),
+            ),
+            json.parseToJsonElement(json.encodeToString(imagePart)),
+        )
     }
 
     @Test
