@@ -169,7 +169,7 @@ kotlin {
         val jvmTest =
             getByName("jvmTest") {
                 dependencies {
-                    implementation("io.mockk:mockk:1.14.12")
+                    implementation("io.mockk:mockk:1.14.13")
                 }
             }
 //        val wasmJsMain by getting {
