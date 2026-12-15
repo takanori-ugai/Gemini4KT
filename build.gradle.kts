@@ -154,7 +154,7 @@ kotlin {
             getByName("commonTest") {
                 dependencies {
                     implementation("org.jetbrains.kotlin:kotlin-test")
-                    implementation("io.ktor:ktor-client-mock:3.6.1")
+                    implementation("io.ktor:ktor-client-mock:3.6.2")
                     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
                 }
             }
