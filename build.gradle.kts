@@ -202,7 +202,7 @@ kotlin {
             getByName("androidMain") {
                 dependsOn(jvmCommonMain)
                 dependencies {
-                    implementation("io.ktor:ktor-client-android:3.6.1")
+                    implementation("io.ktor:ktor-client-android:3.6.3")
                 }
             }
     }
