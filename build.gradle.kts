@@ -162,7 +162,7 @@ kotlin {
             getByName("jvmMain") {
                 dependsOn(jvmCommonMain)
                 dependencies {
-                    runtimeOnly("ch.qos.logback:logback-classic:1.6.8")
+                    runtimeOnly("ch.qos.logback:logback-classic:1.6.10")
                     implementation("io.ktor:ktor-client-cio:3.6.3")
                 }
             }
