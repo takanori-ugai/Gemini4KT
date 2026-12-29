@@ -189,13 +189,13 @@ kotlin {
         val mingwX64Main =
             getByName("mingwX64Main") {
                 dependencies {
-                    implementation("io.ktor:ktor-client-curl:3.6.2")
+                    implementation("io.ktor:ktor-client-curl:3.6.3")
                 }
             }
         val linuxX64Main =
             getByName("linuxX64Main") {
                 dependencies {
-                    implementation("io.ktor:ktor-client-curl:3.6.2")
+                    implementation("io.ktor:ktor-client-curl:3.6.3")
                 }
             }
         val androidMain =
