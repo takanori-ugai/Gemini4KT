@@ -183,7 +183,7 @@ kotlin {
         val iosMain =
             getByName("iosMain") {
                 dependencies {
-                    implementation("io.ktor:ktor-client-darwin:3.6.2")
+                    implementation("io.ktor:ktor-client-darwin:3.6.3")
                 }
             }
         val mingwX64Main =
